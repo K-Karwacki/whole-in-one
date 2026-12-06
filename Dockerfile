@@ -55,7 +55,7 @@ CMD ["npm", "run", "db:deploy"]
 FROM migrate AS admin-bootstrap
 
 COPY --chown=node:node scripts ./scripts
-COPY --chown=node:node src/schemas/admin-bootstrap.ts ./src/schemas/admin-bootstrap.ts
+COPY --chown=node:node src/schemas/admin-bootstrap.ts src/schemas/password.ts ./src/schemas/
 
 CMD ["npm", "run", "admin:bootstrap"]
 
