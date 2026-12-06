@@ -1,0 +1,17 @@
+.git
+.next
+.env*
+.npmrc
+.vscode
+.idea
+node_modules
+src/generated/prisma
+next-env.d.ts
+coverage
+out
+build
+*.tsbuildinfo
+*.log
+*.pem
+*.key
+.DS_Store

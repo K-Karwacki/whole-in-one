@@ -1,0 +1,117 @@
+x-database-environment: &database-environment
+  DATABASE_URL: postgresql://whole_in_one:local_password@db:5432/whole_in_one?schema=public
+
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: whole_in_one
+      POSTGRES_PASSWORD: local_password
+      POSTGRES_DB: whole_in_one
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -h 127.0.0.1 -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    restart: unless-stopped
+
+  pgadmin:
+    image: dpage/pgadmin4:9.19
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL:-admin@example.com}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD:-local_password}
+      PGADMIN_DISABLE_POSTFIX: "true"
+    ports:
+      - "127.0.0.1:5050:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+      - ./docker/pgadmin/servers.json:/pgadmin4/servers.json:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  migrate:
+    build:
+      context: .
+      target: migrate
+    environment: *database-environment
+    depends_on:
+      db:
+        condition: service_healthy
+
+  migrate-dev:
+    profiles: ["tools"]
+    build:
+      context: .
+      target: migrate-development
+    environment: *database-environment
+    volumes:
+      - ./prisma:/app/prisma
+    depends_on:
+      db:
+        condition: service_healthy
+    stdin_open: true
+    tty: true
+    init: true
+    restart: "no"
+
+  prisma-studio:
+    profiles: ["tools"]
+    build:
+      context: .
+      target: prisma-studio
+    environment: *database-environment
+    ports:
+      - "127.0.0.1:5555:5555"
+    depends_on:
+      db:
+        condition: service_healthy
+    init: true
+    restart: unless-stopped
+
+  admin-bootstrap:
+    profiles: ["tools"]
+    build:
+      context: .
+      target: admin-bootstrap
+    environment: *database-environment
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    stdin_open: true
+    tty: true
+    init: true
+    restart: "no"
+
+  app:
+    build:
+      context: .
+      target: production
+    environment:
+      <<: *database-environment
+      NEXTAUTH_URL: ${NEXTAUTH_URL:-http://localhost:3000}
+      NEXTAUTH_SECRET: ${NEXTAUTH_SECRET:?Set NEXTAUTH_SECRET in .env before starting the app}
+      AI_BASE_URL: ${AI_BASE_URL:-}
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    init: true
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  pgadmin_data:

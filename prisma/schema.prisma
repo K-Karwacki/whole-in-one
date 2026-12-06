@@ -1,0 +1,78 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ClubRole {
+  NONE
+  OWNER
+  MANAGER
+  STAFF
+}
+
+enum MembershipStatus {
+  PENDING
+  ACTIVE
+  INACTIVE
+}
+
+enum PlatformRole {
+  NONE
+  ADMIN
+}
+
+model User {
+  id           String       @id @default(cuid())
+  email        String       @unique
+  passwordHash String
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  platformRole PlatformRole @default(NONE)
+
+  membership Membership?
+}
+
+model Club {
+  id        String   @id @default(cuid())
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  products    Product[]
+  memberships Membership[]
+}
+
+model Membership {
+  id        String           @id @default(cuid())
+  userId    String           @unique
+  clubId    String
+  role      ClubRole         @default(NONE)
+  status    MembershipStatus @default(PENDING)
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
+  club Club @relation(fields: [clubId], references: [id])
+}
+
+model Product {
+  id          String   @id @default(cuid())
+  name        String
+  clubId      String
+  quantity    Int
+  price       Float
+  retailPrice Float
+  sku         String
+  barcode     String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  club Club @relation(fields: [clubId], references: [id])
+
+  @@unique([clubId, sku])
+  @@unique([clubId, barcode])
+}
