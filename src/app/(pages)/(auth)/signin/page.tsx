@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { SignInForm } from "@/components/auth/sign-in-form";
 import { Card } from "@/components/ui/card";
 import { getSignInRedirect } from "@/lib/auth-redirect";
-import { getMemberAccess, getSession } from "@/lib/session";
+import { getMemberAccess, getSession } from "@/server/auth/session";
 
 export const metadata: Metadata = {
   title: "Sign in",

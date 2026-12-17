@@ -3,7 +3,7 @@ import { Suspense } from "react";
 
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { buttonClassName } from "@/components/ui/button";
-import { getMemberAccess, getSession } from "@/lib/session";
+import { getMemberAccess, getSession } from "@/server/auth/session";
 
 export function SiteHeader() {
   return (

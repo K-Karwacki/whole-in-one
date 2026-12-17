@@ -9,7 +9,7 @@ import {
   registerProductForClub,
 } from "@/server/db/products";
 import { embedProductPhoto, ProductFinderError } from "@/lib/product-finder";
-import { requireMember } from "@/lib/session";
+import { requireMember } from "@/server/auth/session";
 import type { ProductFinderResult } from "@/schemas/product-finder";
 import {
   barcodeSchema,

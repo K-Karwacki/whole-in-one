@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { AdminAccess } from "@/components/auth/admin-access";
 import { Card } from "@/components/ui/card";
 import { getPrisma } from "@/server/prisma";
-import { requireAdmin } from "@/lib/session";
+import { requireAdmin } from "@/server/auth/session";
 import { getClubCountForAdmin } from "@/server/db/clubs";
 
 export const metadata: Metadata = {

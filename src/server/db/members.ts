@@ -1,9 +1,9 @@
 import "server-only";
 
 import { Prisma } from "@/generated/prisma/client";
-import { hashPassword } from "@/lib/passwords";
+import { hashPassword } from "@/server/auth/passwords";
 import { getPrisma } from "@/server/prisma";
-import { requireOwner } from "@/lib/session";
+import { requireOwner } from "@/server/auth/session";
 import {
   staffAccountSchema,
   type StaffAccountInput,

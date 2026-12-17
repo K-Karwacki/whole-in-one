@@ -1,7 +1,7 @@
 import "server-only";
 
 import { getPrisma } from "@/server/prisma";
-import { requireMember, requireOwner } from "@/lib/session";
+import { requireMember, requireOwner } from "@/server/auth/session";
 
 export async function getOwnerDashboard() {
   const { club } = await requireOwner();

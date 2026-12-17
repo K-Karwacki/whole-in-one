@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { cache } from "react";
 
-import { authOptions } from "@/lib/auth";
+import { authOptions } from "@/server/auth/auth";
 import { findAdmin, findMember } from "@/server/db/authorization";
 
 // React cache deduplicates a render's reads; "use cache" would share user data.

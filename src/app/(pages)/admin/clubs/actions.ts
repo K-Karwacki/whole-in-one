@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
-import { requireAdmin } from "@/lib/session";
+import { requireAdmin } from "@/server/auth/session";
 import { registerClubWithOwner, ClubRegistrationError } from "@/server/db/clubs";
 import {
   clubRegistrationSchema,

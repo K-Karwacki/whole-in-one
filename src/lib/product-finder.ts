@@ -1,7 +1,7 @@
 import "server-only";
 
 import { getAiEnv } from "@/lib/env";
-import { requireMember } from "@/lib/session";
+import { requireMember } from "@/server/auth/session";
 import {
   embeddingResponseSchema,
   PHOTO_MAX_BYTES,

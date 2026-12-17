@@ -4,7 +4,7 @@ import { Suspense, type ReactNode } from "react";
 import { OwnerDashboard } from "@/components/club/owner-dashboard";
 import { StaffDashboard } from "@/components/club/staff-dashboard";
 import type { MemberRole } from "@/server/db/authorization";
-import { requireMember } from "@/lib/session";
+import { requireMember } from "@/server/auth/session";
 
 export const metadata: Metadata = {
   title: "Dashboard",

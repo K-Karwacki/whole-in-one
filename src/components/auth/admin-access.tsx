@@ -1,6 +1,6 @@
 import { Suspense, type ReactNode } from "react";
 
-import { requireAdmin } from "@/lib/session";
+import { requireAdmin } from "@/server/auth/session";
 
 async function AdminContent({ children }: { children: ReactNode }) {
   await requireAdmin();
