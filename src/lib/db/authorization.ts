@@ -1,7 +1,7 @@
 import "server-only";
 
 import type { ClubRole } from "@/generated/prisma/enums";
-import { getPrisma } from "@/lib/prisma";
+import { getPrisma } from "@/server/prisma";
 
 const memberRoles = ["OWNER", "STAFF"] as const satisfies readonly ClubRole[];
 

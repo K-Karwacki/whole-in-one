@@ -2,7 +2,7 @@ import "server-only";
 
 import { Prisma } from "@/generated/prisma/client";
 import { hashPassword } from "@/lib/passwords";
-import { getPrisma } from "@/lib/prisma";
+import { getPrisma } from "@/server/prisma";
 import { requireAdmin } from "@/lib/session";
 import {
   clubWithOwnerSchema,

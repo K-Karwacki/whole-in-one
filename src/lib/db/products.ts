@@ -1,7 +1,7 @@
 import "server-only";
 
 import { Prisma } from "@/generated/prisma/client";
-import { getPrisma } from "@/lib/prisma";
+import { getPrisma } from "@/server/prisma";
 import { requireMember } from "@/lib/session";
 import {
   barcodeSchema,

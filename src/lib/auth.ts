@@ -4,7 +4,7 @@ import argon2 from "argon2";
 import type { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 
-import { getPrisma } from "@/lib/prisma";
+import { getPrisma } from "@/server/prisma";
 import { credentialsSchema, sessionClaimsSchema } from "@/schemas/auth";
 
 export const authOptions = {

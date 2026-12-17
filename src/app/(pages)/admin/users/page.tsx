@@ -3,7 +3,7 @@ import { Suspense } from "react";
 
 import { AdminAccess } from "@/components/auth/admin-access";
 import { Card } from "@/components/ui/card";
-import { getPrisma } from "@/lib/prisma";
+import { getPrisma } from "@/server/prisma";
 import { requireAdmin } from "@/lib/session";
 
 export const metadata: Metadata = {

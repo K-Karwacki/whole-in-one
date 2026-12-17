@@ -1,6 +1,6 @@
 import "server-only";
 
-import { getPrisma } from "@/lib/prisma";
+import { getPrisma } from "@/server/prisma";
 import { requireMember, requireOwner } from "@/lib/session";
 
 export async function getOwnerDashboard() {
