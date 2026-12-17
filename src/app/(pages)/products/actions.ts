@@ -7,7 +7,7 @@ import {
   findProductByBarcode,
   ProductRegistrationError,
   registerProductForClub,
-} from "@/lib/db/products";
+} from "@/server/db/products";
 import { embedProductPhoto, ProductFinderError } from "@/lib/product-finder";
 import { requireMember } from "@/lib/session";
 import type { ProductFinderResult } from "@/schemas/product-finder";

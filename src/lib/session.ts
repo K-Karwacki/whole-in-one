@@ -6,7 +6,7 @@ import { connection } from "next/server";
 import { cache } from "react";
 
 import { authOptions } from "@/lib/auth";
-import { findAdmin, findMember } from "@/lib/db/authorization";
+import { findAdmin, findMember } from "@/server/db/authorization";
 
 // React cache deduplicates a render's reads; "use cache" would share user data.
 export const getSession = cache(async () => {

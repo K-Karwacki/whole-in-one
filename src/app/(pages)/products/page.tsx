@@ -6,7 +6,7 @@ import { BarcodeProductLookup } from "@/components/club/barcode-product-lookup";
 import { ProductFinder } from "@/components/club/product-finder";
 import { buttonClassName } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { getProductsForMember } from "@/lib/db/products";
+import { getProductsForMember } from "@/server/db/products";
 
 export const metadata: Metadata = {
   title: "Products",

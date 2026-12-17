@@ -1,7 +1,7 @@
 import { getToken } from "next-auth/jwt";
 import { type NextRequest, NextResponse } from "next/server";
 
-import { findAdmin, findMember, type MemberRole } from "@/lib/db/authorization";
+import { findAdmin, findMember, type MemberRole } from "@/server/db/authorization";
 import { sessionClaimsSchema } from "@/schemas/auth";
 
 const privateHeaders = { "Cache-Control": "private, no-store" };

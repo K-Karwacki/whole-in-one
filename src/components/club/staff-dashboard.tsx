@@ -1,5 +1,5 @@
 import { DashboardOverview } from "@/components/club/dashboard-overview";
-import { getStaffDashboard } from "@/lib/db/dashboard";
+import { getStaffDashboard } from "@/server/db/dashboard";
 
 export async function StaffDashboard() {
   const { club, productCount } = await getStaffDashboard();

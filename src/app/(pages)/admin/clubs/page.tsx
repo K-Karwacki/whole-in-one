@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { AdminAccess } from "@/components/auth/admin-access";
 import { ClubRegistrationForm } from "@/components/admin/club-registration-form";
 import { Card } from "@/components/ui/card";
-import { getClubsForAdmin } from "@/lib/db/clubs";
+import { getClubsForAdmin } from "@/server/db/clubs";
 
 export const metadata: Metadata = {
   title: "Clubs",

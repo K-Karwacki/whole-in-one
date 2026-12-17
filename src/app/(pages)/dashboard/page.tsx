@@ -3,7 +3,7 @@ import { Suspense, type ReactNode } from "react";
 
 import { OwnerDashboard } from "@/components/club/owner-dashboard";
 import { StaffDashboard } from "@/components/club/staff-dashboard";
-import type { MemberRole } from "@/lib/db/authorization";
+import type { MemberRole } from "@/server/db/authorization";
 import { requireMember } from "@/lib/session";
 
 export const metadata: Metadata = {

@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
 import { requireAdmin } from "@/lib/session";
-import { registerClubWithOwner, ClubRegistrationError } from "@/lib/db/clubs";
+import { registerClubWithOwner, ClubRegistrationError } from "@/server/db/clubs";
 import {
   clubRegistrationSchema,
   type ClubRegistrationResult,

@@ -1,5 +1,5 @@
 import { DashboardOverview } from "@/components/club/dashboard-overview";
-import { getOwnerDashboard } from "@/lib/db/dashboard";
+import { getOwnerDashboard } from "@/server/db/dashboard";
 
 export async function OwnerDashboard() {
   const { club, memberCount, productCount } = await getOwnerDashboard();

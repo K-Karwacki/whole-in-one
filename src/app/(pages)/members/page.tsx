@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { Card } from "@/components/ui/card";
-import { getMembersForOwner } from "@/lib/db/members";
+import { getMembersForOwner } from "@/server/db/members";
 
 export const metadata: Metadata = {
   title: "Members",

@@ -6,7 +6,7 @@ import { AdminAccess } from "@/components/auth/admin-access";
 import { Card } from "@/components/ui/card";
 import { getPrisma } from "@/server/prisma";
 import { requireAdmin } from "@/lib/session";
-import { getClubCountForAdmin } from "@/lib/db/clubs";
+import { getClubCountForAdmin } from "@/server/db/clubs";
 
 export const metadata: Metadata = {
   title: "Dashboard",
