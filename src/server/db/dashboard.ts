@@ -1,25 +1,36 @@
+
 import "server-only";
 
 import { getPrisma } from "@/server/prisma";
-import { requireMember, requireOwner } from "@/server/auth/session";
 
-export async function getOwnerDashboard() {
-  const { club } = await requireOwner();
+export async function getStaffDashboard() {
   const prisma = getPrisma();
-  const [memberCount, productCount] = await Promise.all([
-    prisma.membership.count({ where: { clubId: club.id } }),
-    prisma.product.count({ where: { clubId: club.id } }),
+
+  const [productCount, variantCount] = await Promise.all([
+    prisma.product.count({
+      where: {
+        deletedAt: null,
+        category: {
+          deletedAt: null,
+        },
+      },
+    }),
+
+    prisma.variant.count({
+      where: {
+        deletedAt: null,
+        product: {
+          deletedAt: null,
+          category: {
+            deletedAt: null,
+          },
+        },
+      },
+    }),
   ]);
 
-  return { club, memberCount, productCount };
-}
-
-// Staff cannot see members, so their dashboard never reads the member count.
-export async function getStaffDashboard() {
-  const { club } = await requireMember();
-  const productCount = await getPrisma().product.count({
-    where: { clubId: club.id },
-  });
-
-  return { club, productCount };
+  return {
+    productCount,
+    variantCount,
+  };
 }

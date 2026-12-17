@@ -1,3 +1,4 @@
+
 import "server-only";
 
 import { getServerSession } from "next-auth";
@@ -6,56 +7,39 @@ import { connection } from "next/server";
 import { cache } from "react";
 
 import { authOptions } from "@/server/auth/auth";
-import { findAdmin, findMember } from "@/server/db/authorization";
+import { findStaff } from "@/server/db/authorization";
 
-// React cache deduplicates a render's reads; "use cache" would share user data.
+// Retrieve the current authentication session.
 export const getSession = cache(async () => {
   await connection();
+
   return getServerSession(authOptions);
 });
 
-export const requireAdmin = cache(async () => {
+// Check whether the authenticated user exists.
+export const getStaffAccess = cache(async () => {
   const session = await getSession();
 
-  if (!session) {
+  if (!session?.user?.id) {
+    return null;
+  }
+
+  return findStaff(session.user.id);
+});
+
+// Require an authenticated staff account.
+export const requireStaff = cache(async () => {
+  const session = await getSession();
+
+  if (!session?.user?.id) {
     redirect("/signin");
   }
 
-  const user = await findAdmin(session.user.id);
-  if (!user) {
-    redirect("/forbidden");
-  }
-  
-  return user;
-});
+  const staff = await getStaffAccess();
 
-export const getMemberAccess = cache(async () => {
-  const session = await getSession();
-
-  if (!session) return null;
-
-  return findMember(session.user.id);
-});
-
-export const requireMember = cache(async () => {
-  if (!(await getSession())) {
-    redirect("/signin");
-  }
-
-  const member = await getMemberAccess();
-  if (!member) {
+  if (!staff) {
     redirect("/forbidden");
   }
 
-  return member;
-});
-
-export const requireOwner = cache(async () => {
-  const member = await requireMember();
-
-  if (member.role !== "OWNER") {
-    redirect("/forbidden");
-  }
-
-  return member;
+  return staff;
 });

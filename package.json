@@ -16,7 +16,7 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:studio": "prisma studio",
-    "admin:bootstrap": "tsx scripts/admin-bootstrap.js"
+    "staff:bootstrap": "tsx scripts/staff-bootstrap.js"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",

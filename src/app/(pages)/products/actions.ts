@@ -1,36 +1,49 @@
+
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { z } from "zod";
+
+import { findProductByBarcode } from "@/server/db/products";
+import { registerInventoryProduct } from "@/server/services/product-service";
+import { requireStaff } from "@/server/auth/session";
 
 import {
-  findProductByBarcode,
-  ProductRegistrationError,
-  registerProductForClub,
-} from "@/server/db/products";
-import { embedProductPhoto, ProductFinderError } from "@/lib/product-finder";
-import { requireMember } from "@/server/auth/session";
+  embedProductPhoto,
+  ProductFinderError,
+} from "@/lib/product-finder";
+
 import type { ProductFinderResult } from "@/schemas/product-finder";
+
 import {
   barcodeSchema,
-  productRegistrationSchema,
   type BarcodeLookupResult,
-  type ProductRegistrationResult,
+  type InventoryRegistrationInput,
+  type InventoryRegistrationResult,
 } from "@/schemas/product-registration";
 
 export async function findProduct(
-  formData: FormData,
+    formData: FormData,
 ): Promise<ProductFinderResult> {
-  await requireMember();
+  await requireStaff();
 
   const photo = formData.get("photo");
+
   if (!(photo instanceof File)) {
-    return { success: false, message: "Take a photo of the product and try again." };
+    return {
+      success: false,
+      message: "Take a photo of the product and try again.",
+    };
   }
 
   try {
-    const { model, dimension } = await embedProductPhoto(photo);
-    return { success: true, model, dimension };
+    const { model, dimension } =
+        await embedProductPhoto(photo);
+
+    return {
+      success: true,
+      model,
+      dimension,
+    };
   } catch (error) {
     if (!(error instanceof ProductFinderError)) {
       throw error;
@@ -40,93 +53,76 @@ export async function findProduct(
       return {
         success: false,
         message:
-          "Product lookup isn't set up yet. Ask an administrator to configure the embedding service.",
+            "Product lookup isn't set up yet. Contact technical support.",
       };
     }
 
     if (error.code === "INVALID_PHOTO") {
-      return { success: false, message: "Take a photo of the product and try again." };
+      return {
+        success: false,
+        message: "Take a photo of the product and try again.",
+      };
     }
 
     return {
       success: false,
-      message: "Unable to process the photo right now. Please try again.",
+      message:
+          "Unable to process the photo right now. Please try again.",
     };
   }
 }
 
 export async function registerProduct(
-  formData: FormData,
-): Promise<ProductRegistrationResult> {
-  await requireMember();
+    formData: FormData,
+): Promise<InventoryRegistrationResult> {
+  await requireStaff();
 
   const field = (name: string) => {
     const value = formData.get(name);
     return typeof value === "string" ? value : "";
   };
-  const input = {
+
+  const input: InventoryRegistrationInput = {
     name: field("name"),
+    brand: field("brand"),
+    categoryId: field("categoryId"),
+    size: field("size"),
+    colour: field("colour"),
     sku: field("sku"),
     barcode: field("barcode"),
-    quantity: field("quantity"),
-    price: field("price"),
-    retailPrice: field("retailPrice"),
+    initialQuantity: field("initialQuantity"),
+    minimumQuantity: field("minimumQuantity"),
+    shelfLocation: field("shelfLocation"),
   };
 
-  const parsed = productRegistrationSchema.safeParse(input);
+  const result = await registerInventoryProduct(input);
 
-  if (!parsed.success) {
-    return {
-      success: false,
-      message: "Check the highlighted fields and try again.",
-      fieldErrors: z.flattenError(parsed.error).fieldErrors,
-    };
-  }
-
-  try {
-    const product = await registerProductForClub(input);
+  if (result.success) {
     revalidatePath("/products");
     revalidatePath("/dashboard");
-    return { success: true, name: product.name };
-  } catch (error) {
-    if (!(error instanceof ProductRegistrationError)) {
-      throw error;
-    }
-
-    if (error.code === "SKU_EXISTS") {
-      return {
-        success: false,
-        message: "Check the highlighted fields and try again.",
-        fieldErrors: { sku: ["Another product in your club uses this SKU."] },
-      };
-    }
-
-    if (error.code === "BARCODE_EXISTS") {
-      return {
-        success: false,
-        message: "Check the highlighted fields and try again.",
-        fieldErrors: {
-          barcode: ["Another product in your club uses this barcode."],
-        },
-      };
-    }
-
-    return {
-      success: false,
-      message: "Unable to register the product right now. Please try again.",
-    };
   }
+
+  return result;
 }
 
 export async function lookupProductByBarcode(
-  barcode: string,
+    barcode: string,
 ): Promise<BarcodeLookupResult> {
-  await requireMember();
+  await requireStaff();
 
-  const parsed = barcodeSchema.safeParse(typeof barcode === "string" ? barcode : "");
+  const parsed = barcodeSchema.safeParse(
+      typeof barcode === "string" ? barcode : "",
+  );
+
   if (!parsed.success) {
-    return { success: false, message: parsed.error.issues[0].message };
+    return {
+      success: false,
+      message: parsed.error.issues[0].message,
+    };
   }
 
-  return { success: true, product: await findProductByBarcode(parsed.data) };
+  return {
+    success: true,
+    product: await findProductByBarcode(parsed.data),
+  };
 }

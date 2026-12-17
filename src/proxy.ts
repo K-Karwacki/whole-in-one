@@ -1,48 +1,55 @@
+
 import { getToken } from "next-auth/jwt";
 import { type NextRequest, NextResponse } from "next/server";
 
-import { findAdmin, findMember, type MemberRole } from "@/server/db/authorization";
+import { findStaff } from "@/server/db/authorization";
 import { sessionClaimsSchema } from "@/schemas/auth";
 
-const privateHeaders = { "Cache-Control": "private, no-store" };
-
-type AccessRule = {
-  prefix: string;
-  isAllowed(userId: string): Promise<boolean>;
+const privateHeaders = {
+  "Cache-Control": "private, no-store",
 };
 
-function clubRole(...roles: MemberRole[]) {
-  return async (userId: string) => {
-    const member = await findMember(userId);
-
-    return member !== null && roles.includes(member.role);
-  };
+function redirect(
+    request: NextRequest,
+    destination: URL | string,
+) {
+  return NextResponse.redirect(
+      new URL(destination, request.url),
+      {
+        status: 307,
+        headers: privateHeaders,
+      },
+  );
 }
 
-// Keep the prefixes in sync with `config.matcher`, which must stay a static literal.
-const accessRules: AccessRule[] = [
-  {
-    prefix: "/admin",
-    isAllowed: async (userId) => (await findAdmin(userId)) !== null,
-  },
-  { prefix: "/dashboard", isAllowed: clubRole("OWNER", "STAFF") },
-  { prefix: "/members", isAllowed: clubRole("OWNER") },
-  { prefix: "/products", isAllowed: clubRole("OWNER", "STAFF") },
-];
-
-function redirect(request: NextRequest, destination: URL | string) {
-  return NextResponse.redirect(new URL(destination, request.url), {
-    status: 307,
-    headers: privateHeaders,
-  });
-}
-
-// Pre-render checks provide HTTP redirects; data operations still authorize independently.
 export default async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
 
-  // Actions run their own guards and use Next.js's action redirect protocol.
-  if (request.method !== "GET" && request.method !== "HEAD") {
+  // Disable obsolete administration and membership routes.
+  if (
+      pathname === "/admin" ||
+      pathname.startsWith("/admin/") ||
+      pathname === "/members" ||
+      pathname.startsWith("/members/")
+  ) {
+    if (
+        request.method !== "GET" &&
+        request.method !== "HEAD"
+    ) {
+      return new NextResponse(null, {
+        status: 403,
+        headers: privateHeaders,
+      });
+    }
+
+    return redirect(request, "/forbidden");
+  }
+
+  // Server Actions perform their own authentication checks.
+  if (
+      request.method !== "GET" &&
+      request.method !== "HEAD"
+  ) {
     return NextResponse.next();
   }
 
@@ -51,18 +58,24 @@ export default async function proxy(request: NextRequest) {
 
   if (!claims.success) {
     if (token) {
-      console.warn("Rejected a session with invalid identity claims.");
+      console.warn(
+          "Rejected a session with invalid identity claims.",
+      );
     }
+
     const signInUrl = new URL("/signin", request.url);
-    signInUrl.searchParams.set("callbackUrl", `${pathname}${search}`);
+
+    signInUrl.searchParams.set(
+        "callbackUrl",
+        `${pathname}${search}`,
+    );
+
     return redirect(request, signInUrl);
   }
 
-  const rule = accessRules.find(
-    ({ prefix }) => pathname === prefix || pathname.startsWith(`${prefix}/`),
-  );
+  const staff = await findStaff(claims.data.sub);
 
-  if (!rule || !(await rule.isAllowed(claims.data.sub))) {
+  if (!staff) {
     return redirect(request, "/forbidden");
   }
 
@@ -72,8 +85,13 @@ export default async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     "/admin/:path*",
-    "/dashboard/:path*",
     "/members/:path*",
+    "/dashboard/:path*",
+    "/categories/:path*",
     "/products/:path*",
+    "/stock/:path*",
+    "/history/:path*",
+    "/search/:path*",
+    "/low-stock/:path*",
   ],
 };

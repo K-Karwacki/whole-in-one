@@ -1,7 +1,7 @@
 import "server-only";
 
 import { getAiEnv } from "@/lib/env";
-import { requireMember } from "@/server/auth/session";
+import { requireStaff } from "@/server/auth/session";
 import {
   embeddingResponseSchema,
   PHOTO_MAX_BYTES,
@@ -21,7 +21,7 @@ export class ProductFinderError extends Error {
 export async function embedProductPhoto(
   photo: File,
 ): Promise<ProductEmbedding> {
-  await requireMember();
+  await requireStaff();
 
   if (
     photo.type !== PHOTO_TYPE ||

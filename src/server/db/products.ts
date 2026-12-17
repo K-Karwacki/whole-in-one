@@ -2,20 +2,16 @@ import "server-only";
 
 import { Prisma } from "@/generated/prisma/client";
 import { getPrisma } from "@/server/prisma";
-import { requireMember } from "@/server/auth/session";
 import {
   barcodeSchema,
-  productRegistrationSchema,
   type BarcodeProduct,
-  type ProductRegistrationInput,
 } from "@/schemas/product-registration";
-
-export class ProductRegistrationError extends Error {
-  constructor(readonly code: "SKU_EXISTS" | "BARCODE_EXISTS" | "FAILED") {
-    super(code);
-    this.name = "ProductRegistrationError";
-  }
-}
+import type {
+  InventoryRegistrationData,
+} from "@/schemas/product-registration";
+import type {
+  VariantFieldsData,
+} from "@/schemas/variant-registration";
 
 // Driver adapters report the violated index instead of `meta.target`.
 function uniqueConstraint(error: Prisma.PrismaClientKnownRequestError) {
@@ -32,77 +28,223 @@ function uniqueConstraint(error: Prisma.PrismaClientKnownRequestError) {
   ]);
 }
 
-export async function getProductsForMember() {
-  const { club } = await requireMember();
-  const products = await getPrisma().product.findMany({
-    where: { clubId: club.id },
-    orderBy: { name: "asc" },
+
+export async function getInventoryVariants() {
+  return getPrisma().variant.findMany({
+    where: {
+      deletedAt: null,
+      product: {
+        deletedAt: null,
+        category: {
+          deletedAt: null,
+        },
+      },
+    },
+
+    orderBy: [
+      { product: { name: "asc" } },
+      { sku: "asc" },
+    ],
+
     select: {
       id: true,
-      name: true,
       sku: true,
       barcode: true,
+      size: true,
+      colour: true,
       quantity: true,
-      price: true,
-      retailPrice: true,
+      minimumQuantity: true,
+      shelfLocation: true,
+
+      product: {
+        select: {
+          id: true,
+          name: true,
+          brand: true,
+
+          category: {
+            select: {
+              id: true,
+              name: true,
+            },
+          },
+        },
+      },
+    },
+  });
+}
+
+
+
+export async function findProductByBarcode(
+    input: string,
+): Promise<BarcodeProduct | null> {
+  const barcode = barcodeSchema.parse(input);
+
+  const variant = await getPrisma().variant.findFirst({
+    where: {
+      barcode,
+      deletedAt: null,
+      product: {
+        deletedAt: null,
+        category: {
+          deletedAt: null,
+        },
+      },
+    },
+
+    select: {
+      id: true,
+      productId: true,
+      sku: true,
+      size: true,
+      colour: true,
+      quantity: true,
+      minimumQuantity: true,
+      shelfLocation: true,
+
+      product: {
+        select: {
+          name: true,
+          brand: true,
+          category: {
+            select: {
+              name: true,
+            },
+          },
+        },
+      },
     },
   });
 
-  return { club, products };
+  if (!variant) {
+    return null;
+  }
+
+  return {
+    id: variant.id,
+    productId: variant.productId,
+    name: variant.product.name,
+    brand: variant.product.brand,
+    categoryName: variant.product.category.name,
+    size: variant.size,
+    colour: variant.colour,
+    sku: variant.sku,
+    barcode,
+    quantity: variant.quantity,
+    minimumQuantity: variant.minimumQuantity,
+    shelfLocation: variant.shelfLocation,
+  };
 }
 
-export async function registerProductForClub(input: ProductRegistrationInput) {
-  const { club } = await requireMember();
-  const data = productRegistrationSchema.parse(input);
+export async function createProductRecord(
+    tx: Prisma.TransactionClient,
+    data: InventoryRegistrationData,
+) {
+  return tx.product.create({
+    data: {
+      name: data.name,
+      brand: data.brand,
+      categoryId: data.categoryId,
+    },
+    select: {
+      id: true,
+      name: true,
+    },
+  });
+}
 
-  try {
-    return await getPrisma().product.create({
-      data: { ...data, clubId: club.id },
-      select: { id: true, name: true },
-    });
-  } catch (error) {
-    if (
-      error instanceof Prisma.PrismaClientKnownRequestError &&
-      error.code === "P2002"
-    ) {
-      const constraint = uniqueConstraint(error);
+
+export async function createInitialVariantRecord(
+    tx: Prisma.TransactionClient,
+    productId: string,
+    data: VariantFieldsData,
+) {
+  return tx.variant.create({
+    data: {
+      productId,
+      size: data.size,
+      colour: data.colour,
+      sku: data.sku,
+      barcode: data.barcode,
+      quantity: 0,
+      minimumQuantity: data.minimumQuantity,
+      shelfLocation: data.shelfLocation,
+    },
+    select: {
+      id: true,
+    },
+  });
+}
+
+export async function recordOpeningStock(
+    tx: Prisma.TransactionClient,
+    variantId: string,
+    userId: string,
+    quantity: number,
+) {
+  await tx.variant.update({
+    where: {
+      id: variantId,
+    },
+    data: {
+      quantity: {
+        increment: quantity,
+      },
+    },
+  });
+
+  await tx.stockMovement.create({
+    data: {
+      variantId,
+      userId,
+      quantityChange: quantity,
+    },
+  });
+}
+
+export function getInventoryRegistrationConflict(
+    error: unknown,
+) {
+  if (
+      error instanceof Prisma.PrismaClientKnownRequestError
+  ) {
+    if (error.code === "P2002") {
+      const constraint = uniqueConstraint(error).toLowerCase();
+
       if (constraint.includes("barcode")) {
-        throw new ProductRegistrationError("BARCODE_EXISTS");
+        return "BARCODE_EXISTS";
       }
+
       if (constraint.includes("sku")) {
-        throw new ProductRegistrationError("SKU_EXISTS");
+        return "SKU_EXISTS";
       }
     }
 
-    console.error("Product registration failed.", {
-      name: error instanceof Error ? error.name : "UnknownError",
-      code:
-        error instanceof Prisma.PrismaClientKnownRequestError
-          ? error.code
-          : undefined,
-    });
-    throw new ProductRegistrationError("FAILED");
+    if (error.code === "P2034") {
+      return "CONCURRENT_CHANGE";
+    }
   }
+
+  return null;
 }
 
-export async function findProductByBarcode(
-  input: string,
-): Promise<BarcodeProduct | null> {
-  const { club } = await requireMember();
-  const barcode = barcodeSchema.parse(input);
 
-  const product = await getPrisma().product.findUnique({
-    where: { clubId_barcode: { clubId: club.id, barcode } },
+export async function findActiveProductById(
+    tx: Prisma.TransactionClient,
+    productId: string,
+) {
+  return tx.product.findFirst({
+    where: {
+      id: productId,
+      deletedAt: null,
+      category: {
+        deletedAt: null,
+      },
+    },
     select: {
       id: true,
       name: true,
-      sku: true,
-      barcode: true,
-      quantity: true,
-      price: true,
-      retailPrice: true,
     },
   });
-
-  return product ? { ...product, barcode } : null;
 }

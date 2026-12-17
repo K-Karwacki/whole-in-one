@@ -77,16 +77,106 @@ export type ProductRegistrationResult =
       >;
     };
 
+
 export type BarcodeProduct = {
-  id: string;
-  name: string;
-  sku: string;
-  barcode: string;
-  quantity: number;
-  price: number;
-  retailPrice: number;
+    id: string;
+    productId: string;
+    name: string;
+    brand: string | null;
+    categoryName: string;
+    size: string | null;
+    colour: string | null;
+    sku: string;
+    barcode: string;
+    quantity: number;
+    minimumQuantity: number;
+    shelfLocation: string;
 };
+
 
 export type BarcodeLookupResult =
   | { success: true; product: BarcodeProduct | null }
   | { success: false; message: string };
+
+export const PRODUCT_BRAND_MAX_LENGTH = 100;
+export const VARIANT_SIZE_MAX_LENGTH = 50;
+export const VARIANT_COLOUR_MAX_LENGTH = 50;
+export const SHELF_LOCATION_MAX_LENGTH = 100;
+
+// Convert empty optional text fields to null.
+function optionalTextSchema(maxLength: number) {
+    return z
+        .string()
+        .trim()
+        .max(maxLength, `Use at most ${maxLength} characters.`)
+        .transform((value) => (value === "" ? null : value));
+}
+
+// Validate non-negative whole numbers from form input.
+function stockQuantitySchema() {
+    return z
+        .string()
+        .trim()
+        .regex(/^\d+$/, "Enter a whole number of 0 or more.")
+        .transform(Number)
+        .pipe(
+            z
+                .number()
+                .int()
+                .min(0)
+                .max(
+                    PRODUCT_QUANTITY_MAX,
+                    "Enter a quantity of at most 1,000,000.",
+                ),
+        );
+}
+
+export const inventoryRegistrationSchema = productRegistrationSchema
+    .pick({
+        name: true,
+        sku: true,
+        barcode: true,
+    })
+    .extend({
+        brand: optionalTextSchema(PRODUCT_BRAND_MAX_LENGTH),
+
+        categoryId: z
+            .string()
+            .trim()
+            .min(1, "Select a category."),
+
+        size: optionalTextSchema(VARIANT_SIZE_MAX_LENGTH),
+
+        colour: optionalTextSchema(VARIANT_COLOUR_MAX_LENGTH),
+
+        initialQuantity: stockQuantitySchema(),
+
+        minimumQuantity: stockQuantitySchema(),
+
+        shelfLocation: z
+            .string()
+            .trim()
+            .min(1, "Enter a shelf location.")
+            .max(
+                SHELF_LOCATION_MAX_LENGTH,
+                "Use at most 100 characters.",
+            ),
+    });
+
+export type InventoryRegistrationInput = z.input<
+    typeof inventoryRegistrationSchema
+>;
+
+export type InventoryRegistrationData = z.output<
+    typeof inventoryRegistrationSchema
+>;
+
+export type InventoryRegistrationResult =
+    | { success: true; name: string }
+    | {
+    success: false;
+    message: string;
+    fieldErrors?: Partial<
+        Record<keyof InventoryRegistrationInput, string[]>
+    >;
+};

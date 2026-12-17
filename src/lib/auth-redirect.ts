@@ -1,20 +1,16 @@
-import type { PlatformRole } from "@/generated/prisma/enums";
 
 export function getSignInRedirect(
-  callbackUrl: string | string[] | undefined,
-  platformRole: PlatformRole,
-  hasDashboardAccess = false,
+    callbackUrl: string | string[] | undefined,
 ) {
-  const fallback =
-    platformRole === "ADMIN" ? "/admin" : hasDashboardAccess ? "/dashboard" : "/";
+  const fallback = "/dashboard";
   const origin = "https://whole-in-one.invalid";
 
   if (
-    typeof callbackUrl !== "string" ||
-    !callbackUrl.startsWith("/") ||
-    callbackUrl.startsWith("//") ||
-    callbackUrl.includes("\\") ||
-    !URL.canParse(callbackUrl, origin)
+      typeof callbackUrl !== "string" ||
+      !callbackUrl.startsWith("/") ||
+      callbackUrl.startsWith("//") ||
+      callbackUrl.includes("\\") ||
+      !URL.canParse(callbackUrl, origin)
   ) {
     return fallback;
   }
@@ -23,12 +19,16 @@ export function getSignInRedirect(
   const { pathname, search, hash } = destination;
 
   if (
-    destination.origin !== origin ||
-    pathname.startsWith("//") ||
-    pathname === "/signin" ||
-    pathname.startsWith("/signin/") ||
-    pathname === "/api/auth" ||
-    pathname.startsWith("/api/auth/")
+      destination.origin !== origin ||
+      pathname.startsWith("//") ||
+      pathname === "/signin" ||
+      pathname.startsWith("/signin/") ||
+      pathname === "/api/auth" ||
+      pathname.startsWith("/api/auth/") ||
+      pathname === "/admin" ||
+      pathname.startsWith("/admin/") ||
+      pathname === "/members" ||
+      pathname.startsWith("/members/")
   ) {
     return fallback;
   }
