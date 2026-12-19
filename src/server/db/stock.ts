@@ -1,0 +1,89 @@
+import "server-only";
+
+import type { Prisma } from "@/generated/prisma/client";
+
+const POSTGRES_INTEGER_MAX = 2_147_483_647;
+
+function activeVariantWhere(
+    variantId: string,
+): Prisma.VariantWhereInput {
+    return {
+        id: variantId,
+        deletedAt: null,
+        product: {
+            deletedAt: null,
+            category: {
+                deletedAt: null,
+            },
+        },
+    };
+}
+
+export async function findActiveVariantForStockAdjustment(
+    tx: Prisma.TransactionClient,
+    variantId: string,
+) {
+    return tx.variant.findFirst({
+        where: activeVariantWhere(variantId),
+        select: {
+            id: true,
+            quantity: true,
+        },
+    });
+}
+
+export async function updateVariantStock(
+    tx: Prisma.TransactionClient,
+    variantId: string,
+    quantityChange: number,
+) {
+    const result = await tx.variant.updateMany({
+        where: {
+            ...activeVariantWhere(variantId),
+
+            quantity:
+                quantityChange < 0
+                    ? { gte: -quantityChange }
+                    : {
+                        lte: POSTGRES_INTEGER_MAX - quantityChange,
+                    },
+        },
+        data: {
+            quantity: {
+                increment: quantityChange,
+            },
+        },
+    });
+
+    if (result.count !== 1) {
+        return null;
+    }
+
+    return tx.variant.findUniqueOrThrow({
+        where: {
+            id: variantId,
+        },
+        select: {
+            id: true,
+            quantity: true,
+        },
+    });
+}
+
+export async function createStockMovement(
+    tx: Prisma.TransactionClient,
+    variantId: string,
+    userId: string,
+    quantityChange: number,
+) {
+    return tx.stockMovement.create({
+        data: {
+            variantId,
+            userId,
+            quantityChange,
+        },
+        select: {
+            id: true,
+        },
+    });
+}

@@ -49,22 +49,29 @@ async function Products() {
                         Products
                     </h1>
 
-                    <div className="flex flex-wrap items-center gap-3">
-                        <Link
-                            href="/products/register"
-                            className={buttonClassName()}
-                        >
-                            Register product
-                        </Link>
+                <div className="flex flex-wrap items-center gap-3">
+                    <Link
+                        href="/products/register"
+                        className={buttonClassName()}
+                    >
+                        Register product
+                    </Link>
 
-                        <Link
-                            href="/products/variants/register"
-                            className={buttonClassName()}
-                        >
-                            Register variant
-                        </Link>
-                    </div>
+                    <Link
+                        href="/products/variants/register"
+                        className={buttonClassName()}
+                    >
+                        Register variant
+                    </Link>
+
+                    <Link
+                        href="/products/stock"
+                        className={buttonClassName()}
+                    >
+                        Adjust stock
+                    </Link>
                 </div>
+            </div>
 
                 <p className="text-sm text-zinc-500 dark:text-zinc-400">
                     View products, variants and current stock quantities.

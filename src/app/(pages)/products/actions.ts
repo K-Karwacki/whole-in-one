@@ -24,6 +24,9 @@ import {
 import { registerInventoryVariant } from "@/server/services/variant-service";
 import type { VariantRegistrationResult } from "@/schemas/variant-registration";
 
+import { adjustInventoryStock } from "@/server/services/stock-service";
+import type { StockAdjustmentResult } from "@/schemas/stock-adjustment";
+
 export async function findProduct(
     formData: FormData,
 ): Promise<ProductFinderResult> {
@@ -138,6 +141,20 @@ export async function registerVariant(
   if (result.success) {
     revalidatePath("/products");
     revalidatePath("/dashboard");
+  }
+
+  return result;
+}
+
+export async function adjustStock(
+    input: unknown,
+): Promise<StockAdjustmentResult> {
+  const result = await adjustInventoryStock(input);
+
+  if (result.success) {
+    revalidatePath("/products");
+    revalidatePath("/dashboard");
+    revalidatePath("/products/stock");
   }
 
   return result;
