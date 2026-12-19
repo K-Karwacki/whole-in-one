@@ -1,4 +1,3 @@
-
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -50,12 +49,21 @@ async function Products() {
                         Products
                     </h1>
 
-                    <Link
-                        href="/products/register"
-                        className={buttonClassName()}
-                    >
-                        Register product
-                    </Link>
+                    <div className="flex flex-wrap items-center gap-3">
+                        <Link
+                            href="/products/register"
+                            className={buttonClassName()}
+                        >
+                            Register product
+                        </Link>
+
+                        <Link
+                            href="/products/variants/register"
+                            className={buttonClassName()}
+                        >
+                            Register variant
+                        </Link>
+                    </div>
                 </div>
 
                 <p className="text-sm text-zinc-500 dark:text-zinc-400">

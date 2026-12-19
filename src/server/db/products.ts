@@ -248,3 +248,22 @@ export async function findActiveProductById(
     },
   });
 }
+export async function getProductsForVariantRegistration() {
+  return getPrisma().product.findMany({
+    where: {
+      deletedAt: null,
+      category: {
+        deletedAt: null,
+      },
+    },
+    select: {
+      id: true,
+      name: true,
+      brand: true,
+    },
+    orderBy: [
+      { name: "asc" },
+      { brand: "asc" },
+    ],
+  });
+}

@@ -21,6 +21,9 @@ import {
   type InventoryRegistrationResult,
 } from "@/schemas/product-registration";
 
+import { registerInventoryVariant } from "@/server/services/variant-service";
+import type { VariantRegistrationResult } from "@/schemas/variant-registration";
+
 export async function findProduct(
     formData: FormData,
 ): Promise<ProductFinderResult> {
@@ -125,4 +128,17 @@ export async function lookupProductByBarcode(
     success: true,
     product: await findProductByBarcode(parsed.data),
   };
+}
+
+export async function registerVariant(
+    input: unknown,
+): Promise<VariantRegistrationResult> {
+  const result = await registerInventoryVariant(input);
+
+  if (result.success) {
+    revalidatePath("/products");
+    revalidatePath("/dashboard");
+  }
+
+  return result;
 }
