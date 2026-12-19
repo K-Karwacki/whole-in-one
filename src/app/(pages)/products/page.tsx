@@ -103,7 +103,10 @@ async function Products({
             </div>
 
             {/* Barcode lookup */}
-            <Card className="flex flex-col gap-6">
+            <Card
+                id="barcode-lookup"
+                className="scroll-mt-24 flex flex-col gap-6"
+            >
                 <div className="flex flex-col gap-2">
                     <h2 className="text-xl font-semibold tracking-tight">
                         Find by barcode

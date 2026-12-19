@@ -5,19 +5,22 @@ import { cn } from "@/lib/utils";
 type ButtonVariant = "primary" | "secondary" | "ghost";
 
 const baseClasses =
-  "inline-flex h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50";
+    "inline-flex min-h-12 items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-text disabled:pointer-events-none disabled:opacity-50";
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    "bg-foreground text-background hover:bg-[#383838] dark:hover:bg-[#ccc]",
+      "bg-brand-primary text-white hover:bg-brand-primary-hover",
+
   secondary:
-    "border border-black/[.08] hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a]",
-  ghost: "hover:bg-black/[.04] dark:hover:bg-[#1a1a1a]",
+      "bg-brand-secondary text-[#003a6b] hover:bg-[#94c6e0]",
+
+  ghost:
+      "text-brand-text hover:bg-brand-secondary/20",
 };
 
 export function buttonClassName(
-  variant: ButtonVariant = "primary",
-  className?: string,
+    variant: ButtonVariant = "primary",
+    className?: string,
 ) {
   return cn(baseClasses, variantClasses[variant], className);
 }
@@ -27,16 +30,16 @@ type ButtonProps = ComponentProps<"button"> & {
 };
 
 export function Button({
-  variant = "primary",
-  className,
-  type = "button",
-  ...props
-}: ButtonProps) {
+                         variant = "primary",
+                         className,
+                         type = "button",
+                         ...props
+                       }: ButtonProps) {
   return (
-    <button
-      type={type}
-      className={buttonClassName(variant, className)}
-      {...props}
-    />
+      <button
+          type={type}
+          className={buttonClassName(variant, className)}
+          {...props}
+      />
   );
 }

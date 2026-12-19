@@ -1,39 +1,247 @@
+import Link from "next/link";
 
-import { DashboardOverview } from "@/components/club/dashboard-overview";
-import { getStaffDashboard } from "@/server/db/dashboard";
+import { Card } from "@/components/ui/card";
+import { buttonClassName } from "@/components/ui/button";
 import { requireStaff } from "@/server/auth/session";
+import { getCatalogOverview } from "@/server/db/dashboard";
 
-export async function StaffDashboard() {
+type StaffDashboardProps = Pick<
+    PageProps<"/dashboard">,
+    "searchParams"
+>;
+
+export async function StaffDashboard({
+                                         searchParams,
+                                     }: StaffDashboardProps) {
     await requireStaff();
 
-    const { productCount, variantCount } =
-        await getStaffDashboard();
+    const [catalog, params] = await Promise.all([
+        getCatalogOverview(),
+        searchParams,
+    ]);
+
+    const selectedCategoryId =
+        typeof params.categoryId === "string"
+            ? params.categoryId
+            : undefined;
+
+    const selectedCategory =
+        catalog.categories.find(
+            (category) => category.id === selectedCategoryId,
+        ) ??
+        catalog.categories.find(
+            (category) => category.productCount > 0,
+        ) ??
+        catalog.categories[0];
 
     return (
         <>
-            <div className="flex flex-col gap-2">
-                <h1 className="text-3xl font-semibold tracking-tight">
-                    Inventory dashboard
-                </h1>
+            {/* Catalog header */}
 
-                <p className="text-sm text-zinc-500 dark:text-zinc-400">
-                    Overview of your golf shop inventory.
-                </p>
+            <Card className="flex flex-wrap items-center justify-between gap-4">
+                <div className="flex flex-col gap-1">
+                    <h1 className="text-xl font-semibold tracking-tight">
+                        Catalog &amp; Categories
+                    </h1>
+
+                    <p className="text-sm text-zinc-500 dark:text-zinc-400">
+                        {catalog.categoryCount} categories
+                        {" · "}
+                        {catalog.productCount} products in shop
+                    </p>
+                </div>
+
+                <div className="flex flex-wrap gap-3">
+                    <Link
+                        href="/categories"
+                        className={buttonClassName("secondary")}
+                    >
+                        + Add category
+                    </Link>
+
+                    <Link
+                        href="/products/register"
+                        className={buttonClassName()}
+                    >
+                        + Add product
+                    </Link>
+                </div>
+            </Card>
+
+            {/* Catalog content */}
+
+            <div className="grid items-start gap-5 lg:grid-cols-[220px_minmax(0,1fr)]">
+
+                {/* Category panel */}
+
+                <Card className="overflow-hidden p-0">
+                    <div className="flex items-center justify-between gap-2 border-b border-ui-border px-4 py-4">
+                        <h2 className="font-semibold">
+                            Categories
+                        </h2>
+
+                        <span className="text-xs text-zinc-500">
+                            {catalog.categoryCount} total
+                        </span>
+                    </div>
+
+                    {catalog.categories.length === 0 ? (
+                        <p className="p-4 text-sm text-zinc-500">
+                            No categories yet.
+                        </p>
+                    ) : (
+                        <nav
+                            aria-label="Product categories"
+                            className="divide-y divide-ui-border"
+                        >
+                            {catalog.categories.map((category) => {
+                                const isSelected =
+                                    selectedCategory?.id === category.id;
+
+                                return (
+                                    <Link
+                                        key={category.id}
+                                        href={`/dashboard?categoryId=${encodeURIComponent(category.id)}`}
+                                        aria-current={
+                                            isSelected ? "true" : undefined
+                                        }
+                                        className={`flex min-h-16 flex-col justify-center gap-1 px-4 py-3 transition-colors ${
+                                            isSelected
+                                                ? "bg-brand-secondary/20 text-brand-text"
+                                                : "hover:bg-brand-secondary/10"
+                                        }`}
+                                    >
+                                        <span className="font-semibold">
+                                            {category.name}
+                                        </span>
+
+                                        <span className="text-xs text-zinc-500 dark:text-zinc-400">
+                                            {category.productCount}{" "}
+                                            {category.productCount === 1
+                                                ? "product"
+                                                : "products"}
+                                        </span>
+                                    </Link>
+                                );
+                            })}
+                        </nav>
+                    )}
+
+                    <div className="border-t border-ui-border p-3">
+                        <Link
+                            href="/categories"
+                            className={buttonClassName(
+                                "ghost",
+                                "w-full",
+                            )}
+                        >
+                            Manage categories
+                        </Link>
+                    </div>
+                </Card>
+
+                {/* Selected category products */}
+
+                <Card className="min-w-0 overflow-hidden p-0">
+                    {selectedCategory ? (
+                        <>
+                            <div className="flex items-center justify-between gap-3 border-b border-ui-border px-5 py-4">
+                                <h2 className="text-lg font-semibold">
+                                    {selectedCategory.name}
+                                </h2>
+
+                                <span className="text-sm text-zinc-500">
+                                    {selectedCategory.productCount}{" "}
+                                    {selectedCategory.productCount === 1
+                                        ? "product"
+                                        : "products"}
+                                </span>
+                            </div>
+
+                            {selectedCategory.products.length === 0 ? (
+                                <div className="flex flex-col items-start gap-4 p-5">
+                                    <p className="text-sm text-zinc-500">
+                                        No products in this category yet.
+                                    </p>
+
+                                    <Link
+                                        href="/products/register"
+                                        className={buttonClassName(
+                                            "secondary",
+                                        )}
+                                    >
+                                        + Add product
+                                    </Link>
+                                </div>
+                            ) : (
+                                <div className="divide-y divide-ui-border">
+                                    {selectedCategory.products.map(
+                                        (product) => (
+                                            <div
+                                                key={product.id}
+                                                className="flex flex-wrap items-center justify-between gap-4 p-5"
+                                            >
+                                                <div className="min-w-0 flex-1">
+                                                    <Link
+                                                        href={`/products/${product.id}`}
+                                                        className="text-lg font-semibold hover:text-brand-text hover:underline"
+                                                    >
+                                                        {product.name}
+                                                    </Link>
+
+                                                    {product.brand && (
+                                                        <p className="mt-1 text-sm text-zinc-500">
+                                                            {product.brand}
+                                                        </p>
+                                                    )}
+
+                                                    <p className="mt-2 text-sm">
+                                                        <span className="font-semibold">
+                                                            {product.variantCount}
+                                                        </span>{" "}
+                                                        {product.variantCount === 1
+                                                            ? "variant"
+                                                            : "variants"}
+                                                        {" · "}
+                                                        <span className="font-semibold">
+                                                            {product.totalStock}
+                                                        </span>{" "}
+                                                        total stock
+                                                    </p>
+
+                                                    {product.shelfLocations.length > 0 && (
+                                                        <p className="mt-1 text-sm text-zinc-500">
+                                                            Shelf:{" "}
+                                                            {product.shelfLocations.join(
+                                                                ", ",
+                                                            )}
+                                                        </p>
+                                                    )}
+                                                </div>
+
+                                                <div className="flex flex-wrap gap-2">
+                                                    <Link
+                                                        href={`/products/edit/${product.id}`}
+                                                        className={buttonClassName(
+                                                            "secondary",
+                                                        )}
+                                                    >
+                                                        Edit
+                                                    </Link>
+                                                </div>
+                                            </div>
+                                        ),
+                                    )}
+                                </div>
+                            )}
+                        </>
+                    ) : (
+                        <p className="p-5 text-sm text-zinc-500">
+                            Create a category to start managing products.
+                        </p>
+                    )}
+                </Card>
             </div>
-
-            <DashboardOverview
-                items={[
-                    {
-                        label: "Products",
-                        count: productCount,
-                        href: "/products",
-                    },
-                    {
-                        label: "Product variants",
-                        count: variantCount,
-                    },
-                ]}
-            />
         </>
     );
 }
