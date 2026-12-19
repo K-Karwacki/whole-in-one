@@ -2,25 +2,29 @@ import "server-only";
 
 import { Prisma } from "@/generated/prisma/client";
 import { getPrisma } from "@/server/prisma";
+
 import {
   barcodeSchema,
   type BarcodeProduct,
+  type InventoryRegistrationData,
 } from "@/schemas/product-registration";
-import type {
-  InventoryRegistrationData,
-} from "@/schemas/product-registration";
+
 import type {
   VariantFieldsData,
 } from "@/schemas/variant-registration";
 
 // Driver adapters report the violated index instead of `meta.target`.
-function uniqueConstraint(error: Prisma.PrismaClientKnownRequestError) {
+function uniqueConstraint(
+    error: Prisma.PrismaClientKnownRequestError,
+) {
   const meta = error.meta as
-    | {
-        target?: unknown;
-        driverAdapterError?: { cause?: { constraint?: unknown } };
-      }
-    | undefined;
+      | {
+    target?: unknown;
+    driverAdapterError?: {
+      cause?: { constraint?: unknown };
+    };
+  }
+      | undefined;
 
   return JSON.stringify([
     meta?.target,
@@ -28,17 +32,45 @@ function uniqueConstraint(error: Prisma.PrismaClientKnownRequestError) {
   ]);
 }
 
+export async function getInventoryVariants(
+    searchTerm = "",
+) {
+  const term = searchTerm.trim();
 
-export async function getInventoryVariants() {
+  const searchFilter = {
+    contains: term,
+    mode: "insensitive" as const,
+  };
+
   return getPrisma().variant.findMany({
     where: {
       deletedAt: null,
+
       product: {
         deletedAt: null,
         category: {
           deletedAt: null,
         },
       },
+
+      ...(term
+          ? {
+            OR: [
+              { sku: searchFilter },
+              { barcode: searchFilter },
+              {
+                product: {
+                  name: searchFilter,
+                },
+              },
+              {
+                product: {
+                  brand: searchFilter,
+                },
+              },
+            ],
+          }
+          : {}),
     },
 
     orderBy: [
@@ -74,8 +106,6 @@ export async function getInventoryVariants() {
   });
 }
 
-
-
 export async function findProductByBarcode(
     input: string,
 ): Promise<BarcodeProduct | null> {
@@ -85,6 +115,7 @@ export async function findProductByBarcode(
     where: {
       barcode,
       deletedAt: null,
+
       product: {
         deletedAt: null,
         category: {
@@ -107,6 +138,7 @@ export async function findProductByBarcode(
         select: {
           name: true,
           brand: true,
+
           category: {
             select: {
               name: true,
@@ -147,13 +179,13 @@ export async function createProductRecord(
       brand: data.brand,
       categoryId: data.categoryId,
     },
+
     select: {
       id: true,
       name: true,
     },
   });
 }
-
 
 export async function createInitialVariantRecord(
     tx: Prisma.TransactionClient,
@@ -171,6 +203,7 @@ export async function createInitialVariantRecord(
       minimumQuantity: data.minimumQuantity,
       shelfLocation: data.shelfLocation,
     },
+
     select: {
       id: true,
     },
@@ -187,6 +220,7 @@ export async function recordOpeningStock(
     where: {
       id: variantId,
     },
+
     data: {
       quantity: {
         increment: quantity,
@@ -229,7 +263,6 @@ export function getInventoryRegistrationConflict(
   return null;
 }
 
-
 export async function findActiveProductById(
     tx: Prisma.TransactionClient,
     productId: string,
@@ -238,29 +271,35 @@ export async function findActiveProductById(
     where: {
       id: productId,
       deletedAt: null,
+
       category: {
         deletedAt: null,
       },
     },
+
     select: {
       id: true,
       name: true,
     },
   });
 }
+
 export async function getProductsForVariantRegistration() {
   return getPrisma().product.findMany({
     where: {
       deletedAt: null,
+
       category: {
         deletedAt: null,
       },
     },
+
     select: {
       id: true,
       name: true,
       brand: true,
     },
+
     orderBy: [
       { name: "asc" },
       { brand: "asc" },

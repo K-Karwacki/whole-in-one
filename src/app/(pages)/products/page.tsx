@@ -1,19 +1,22 @@
-import type {Metadata} from "next";
+import type { Metadata } from "next";
 import Link from "next/link";
-import {Suspense} from "react";
+import { Suspense } from "react";
 
-import {BarcodeProductLookup} from "@/components/club/barcode-product-lookup";
-import {buttonClassName} from "@/components/ui/button";
-import {Card} from "@/components/ui/card";
+import { BarcodeProductLookup } from "@/components/club/barcode-product-lookup";
+import { Button, buttonClassName } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { TextField } from "@/components/ui/text-field";
 
-import {requireStaff} from "@/server/auth/session";
-import {getInventoryVariants} from "@/server/db/products";
+import { requireStaff } from "@/server/auth/session";
+import { getInventoryVariants } from "@/server/db/products";
 
 export const metadata: Metadata = {
     title: "Products",
 };
 
-export default function ProductsPage() {
+export default function ProductsPage({
+                                         searchParams,
+                                     }: PageProps<"/products">) {
     return (
         <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-8 px-6 py-12">
             <Suspense
@@ -23,16 +26,23 @@ export default function ProductsPage() {
                     </p>
                 }
             >
-                <Products/>
+                <Products searchParams={searchParams} />
             </Suspense>
         </div>
     );
 }
 
-async function Products() {
+async function Products({
+                            searchParams,
+                        }: Pick<PageProps<"/products">, "searchParams">) {
     await requireStaff();
 
-    const variants = await getInventoryVariants();
+    const { q } = await searchParams;
+
+    const searchTerm =
+        typeof q === "string" ? q.trim().slice(0, 120) : "";
+
+    const variants = await getInventoryVariants(searchTerm);
 
     return (
         <>
@@ -92,6 +102,7 @@ async function Products() {
                 </p>
             </div>
 
+            {/* Barcode lookup */}
             <Card className="flex flex-col gap-6">
                 <div className="flex flex-col gap-2">
                     <h2 className="text-xl font-semibold tracking-tight">
@@ -103,12 +114,59 @@ async function Products() {
                     </p>
                 </div>
 
-                <BarcodeProductLookup/>
+                <BarcodeProductLookup />
             </Card>
 
+            {/* General product search */}
+            <Card className="flex flex-col gap-4">
+                <form
+                    action="/products"
+                    method="get"
+                    role="search"
+                    className="flex flex-col gap-3 sm:flex-row sm:items-end"
+                >
+                    <div className="flex-1">
+                        <TextField
+                            key={searchTerm}
+                            label="Search products"
+                            name="q"
+                            type="search"
+                            defaultValue={searchTerm}
+                            autoComplete="off"
+                            maxLength={120}
+                            placeholder="Product name, brand, SKU or barcode"
+                        />
+                    </div>
+
+                    <Button type="submit">
+                        Search
+                    </Button>
+
+                    {searchTerm && (
+                        <Link
+                            href="/products"
+                            className={buttonClassName()}
+                        >
+                            Clear
+                        </Link>
+                    )}
+                </form>
+
+                {searchTerm && (
+                    <p role="status" className="text-sm text-zinc-500 dark:text-zinc-400">
+                        {variants.length === 1
+                            ? `1 variant matches "${searchTerm}".`
+                            : `${variants.length} variants match "${searchTerm}".`}
+                    </p>
+                )}
+            </Card>
+
+            {/* Inventory table */}
             {variants.length === 0 ? (
                 <p className="text-sm text-zinc-500 dark:text-zinc-400">
-                    No product variants yet.
+                    {searchTerm
+                        ? "No matching product variants found."
+                        : "No product variants yet."}
                 </p>
             ) : (
                 <Card className="overflow-x-auto p-0">
