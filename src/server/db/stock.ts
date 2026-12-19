@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { Prisma } from "@/generated/prisma/client";
+import { getPrisma } from "@/server/prisma";
 
 const POSTGRES_INTEGER_MAX = 2_147_483_647;
 
@@ -84,6 +85,44 @@ export async function createStockMovement(
         },
         select: {
             id: true,
+        },
+    });
+}
+
+export async function getStockMovementHistory() {
+    return getPrisma().stockMovement.findMany({
+        orderBy: [
+            { createdAt: "desc" },
+            { id: "desc" },
+        ],
+        select: {
+            id: true,
+            quantityChange: true,
+            createdAt: true,
+
+            variant: {
+                select: {
+                    id: true,
+                    sku: true,
+                    size: true,
+                    colour: true,
+                    deletedAt: true,
+
+                    product: {
+                        select: {
+                            name: true,
+                            brand: true,
+                            deletedAt: true,
+                        },
+                    },
+                },
+            },
+
+            user: {
+                select: {
+                    email: true,
+                },
+            },
         },
     });
 }

@@ -106,6 +106,8 @@ export async function registerProduct(
   if (result.success) {
     revalidatePath("/products");
     revalidatePath("/dashboard");
+    revalidatePath("/products/stock");
+    revalidatePath("/products/stock/history");
   }
 
   return result;
@@ -141,6 +143,8 @@ export async function registerVariant(
   if (result.success) {
     revalidatePath("/products");
     revalidatePath("/dashboard");
+    revalidatePath("/products/stock");
+    revalidatePath("/products/stock/history");
   }
 
   return result;
@@ -155,6 +159,7 @@ export async function adjustStock(
     revalidatePath("/products");
     revalidatePath("/dashboard");
     revalidatePath("/products/stock");
+    revalidatePath("/products/stock/history");
   }
 
   return result;

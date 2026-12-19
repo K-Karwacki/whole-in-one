@@ -1,13 +1,13 @@
-import type { Metadata } from "next";
+import type {Metadata} from "next";
 import Link from "next/link";
-import { Suspense } from "react";
+import {Suspense} from "react";
 
-import { BarcodeProductLookup } from "@/components/club/barcode-product-lookup";
-import { buttonClassName } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import {BarcodeProductLookup} from "@/components/club/barcode-product-lookup";
+import {buttonClassName} from "@/components/ui/button";
+import {Card} from "@/components/ui/card";
 
-import { requireStaff } from "@/server/auth/session";
-import { getInventoryVariants } from "@/server/db/products";
+import {requireStaff} from "@/server/auth/session";
+import {getInventoryVariants} from "@/server/db/products";
 
 export const metadata: Metadata = {
     title: "Products",
@@ -23,7 +23,7 @@ export default function ProductsPage() {
                     </p>
                 }
             >
-                <Products />
+                <Products/>
             </Suspense>
         </div>
     );
@@ -49,29 +49,36 @@ async function Products() {
                         Products
                     </h1>
 
-                <div className="flex flex-wrap items-center gap-3">
-                    <Link
-                        href="/products/register"
-                        className={buttonClassName()}
-                    >
-                        Register product
-                    </Link>
+                    <div className="flex flex-wrap items-center gap-3">
+                        <Link
+                            href="/products/register"
+                            className={buttonClassName()}
+                        >
+                            Register product
+                        </Link>
 
-                    <Link
-                        href="/products/variants/register"
-                        className={buttonClassName()}
-                    >
-                        Register variant
-                    </Link>
+                        <Link
+                            href="/products/variants/register"
+                            className={buttonClassName()}
+                        >
+                            Register variant
+                        </Link>
 
-                    <Link
-                        href="/products/stock"
-                        className={buttonClassName()}
-                    >
-                        Adjust stock
-                    </Link>
+                        <Link
+                            href="/products/stock"
+                            className={buttonClassName()}
+                        >
+                            Adjust stock
+                        </Link>
+
+                        <Link
+                            href="/products/stock/history"
+                            className={buttonClassName()}
+                        >
+                            Stock history
+                        </Link>
+                    </div>
                 </div>
-            </div>
 
                 <p className="text-sm text-zinc-500 dark:text-zinc-400">
                     View products, variants and current stock quantities.
@@ -89,7 +96,7 @@ async function Products() {
                     </p>
                 </div>
 
-                <BarcodeProductLookup />
+                <BarcodeProductLookup/>
             </Card>
 
             {variants.length === 0 ? (
