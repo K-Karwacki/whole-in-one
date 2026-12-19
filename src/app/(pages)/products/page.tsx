@@ -77,6 +77,13 @@ async function Products() {
                         >
                             Stock history
                         </Link>
+
+                        <Link
+                            href="/products/low-stock"
+                            className={buttonClassName()}
+                        >
+                            Low stock
+                        </Link>
                     </div>
                 </div>
 

@@ -108,6 +108,7 @@ export async function registerProduct(
     revalidatePath("/dashboard");
     revalidatePath("/products/stock");
     revalidatePath("/products/stock/history");
+    revalidatePath("/products/low-stock");
   }
 
   return result;
@@ -145,6 +146,7 @@ export async function registerVariant(
     revalidatePath("/dashboard");
     revalidatePath("/products/stock");
     revalidatePath("/products/stock/history");
+    revalidatePath("/products/low-stock");
   }
 
   return result;
@@ -160,6 +162,7 @@ export async function adjustStock(
     revalidatePath("/dashboard");
     revalidatePath("/products/stock");
     revalidatePath("/products/stock/history");
+    revalidatePath("/products/low-stock");
   }
 
   return result;

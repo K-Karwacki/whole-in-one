@@ -126,3 +126,52 @@ export async function getStockMovementHistory() {
         },
     });
 }
+
+export async function getLowStockVariants() {
+    const prisma = getPrisma();
+
+    return prisma.variant.findMany({
+        where: {
+            deletedAt: null,
+
+            quantity: {
+                lt: prisma.variant.fields.minimumQuantity,
+            },
+
+            product: {
+                deletedAt: null,
+                category: {
+                    deletedAt: null,
+                },
+            },
+        },
+
+        select: {
+            id: true,
+            sku: true,
+            size: true,
+            colour: true,
+            quantity: true,
+            minimumQuantity: true,
+            shelfLocation: true,
+
+            product: {
+                select: {
+                    name: true,
+                    brand: true,
+
+                    category: {
+                        select: {
+                            name: true,
+                        },
+                    },
+                },
+            },
+        },
+
+        orderBy: [
+            { quantity: "asc" },
+            { sku: "asc" },
+        ],
+    });
+}
