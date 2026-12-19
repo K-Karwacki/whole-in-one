@@ -26,6 +26,22 @@ import type { VariantRegistrationResult } from "@/schemas/variant-registration";
 
 import { adjustInventoryStock } from "@/server/services/stock-service";
 import type { StockAdjustmentResult } from "@/schemas/stock-adjustment";
+import {
+  updateInventoryProduct,
+  updateInventoryVariant,
+} from "@/server/services/inventory-management-service";
+
+import type {
+  ProductUpdateResult,
+  VariantUpdateResult,
+} from "@/schemas/inventory-update";
+import {
+  archiveInventoryProduct,
+} from "@/server/services/inventory-management-service";
+
+import type {
+  ProductArchiveResult,
+} from "@/schemas/inventory-update";
 
 export async function findProduct(
     formData: FormData,
@@ -163,6 +179,70 @@ export async function adjustStock(
     revalidatePath("/products/stock");
     revalidatePath("/products/stock/history");
     revalidatePath("/products/low-stock");
+  }
+
+  return result;
+}
+
+function revalidateInventoryManagementViews() {
+  revalidatePath("/products");
+  revalidatePath("/dashboard");
+  revalidatePath("/products/variants/register");
+  revalidatePath("/products/stock");
+  revalidatePath("/products/stock/history");
+  revalidatePath("/products/low-stock");
+}
+
+export async function saveProductChanges(
+    input: unknown,
+): Promise<ProductUpdateResult> {
+  const result = await updateInventoryProduct(input);
+
+  if (result.success) {
+    revalidateInventoryManagementViews();
+
+    revalidatePath(
+        `/products/edit/${result.productId}`,
+    );
+  }
+
+  return result;
+}
+
+export async function saveVariantChanges(
+    input: unknown,
+): Promise<VariantUpdateResult> {
+  const result = await updateInventoryVariant(input);
+
+  if (result.success) {
+    revalidateInventoryManagementViews();
+
+    revalidatePath(
+        `/products/variants/edit/${result.variantId}`,
+    );
+  }
+
+  return result;
+}
+
+export async function archiveProduct(
+    input: unknown,
+): Promise<ProductArchiveResult> {
+  const result = await archiveInventoryProduct(input);
+
+  if (result.success) {
+    revalidateInventoryManagementViews();
+
+    revalidatePath(
+        `/products/edit/${result.productId}`,
+    );
+
+    revalidatePath(
+        "/products/variants/edit/[variantId]",
+        "page",
+    );
+
+    revalidatePath("/categories");
   }
 
   return result;

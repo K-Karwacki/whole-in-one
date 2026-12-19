@@ -205,8 +205,19 @@ async function Products({
                                 key={variant.id}
                                 className="border-b border-black/[.04] last:border-0 dark:border-white/[.08]"
                             >
-                                <td className="px-6 py-3 font-medium">
-                                    {variant.product.name}
+                                <td className="px-6 py-3">
+                                    <div className="flex flex-col gap-2">
+                                        <span className="font-medium">
+                                          {variant.product.name}
+                                        </span>
+                                        <Link
+                                            href={`/products/edit/${variant.product.id}`}
+                                            aria-label={`Edit product ${variant.product.name}`}
+                                            className="self-start text-xs font-medium text-blue-700 hover:underline dark:text-blue-400"
+                                        >
+                                            Edit product
+                                        </Link>
+                                    </div>
                                 </td>
 
                                 <td className="px-6 py-3">
@@ -226,7 +237,17 @@ async function Products({
                                 </td>
 
                                 <td className="px-6 py-3">
-                                    {variant.sku}
+                                    <div className="flex flex-col gap-2">
+                                        <span>{variant.sku}</span>
+
+                                        <Link
+                                            href={`/products/variants/edit/${variant.id}`}
+                                            aria-label={`Edit variant ${variant.sku}`}
+                                            className="self-start text-xs font-medium text-blue-700 hover:underline dark:text-blue-400"
+                                        >
+                                            Edit variant
+                                        </Link>
+                                    </div>
                                 </td>
 
                                 <td className="px-6 py-3">
