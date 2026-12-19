@@ -1,9 +1,9 @@
-
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 
 import { CategoryRegistrationForm } from "@/components/club/category-registration-form";
+import { CategoryManagementControls } from "@/components/club/category-management-controls";
 import { Card } from "@/components/ui/card";
 
 import { requireStaff } from "@/server/auth/session";
@@ -78,9 +78,17 @@ async function CategoriesContent() {
                         {categories.map((category) => (
                             <li
                                 key={category.id}
-                                className="py-3 text-sm font-medium"
+                                className="flex flex-col gap-3 py-3 sm:flex-row sm:items-start sm:justify-between"
                             >
-                                {category.name}
+                                <p className="pt-2 text-sm font-medium">
+                                    {category.name}
+                                </p>
+
+                                <div className="w-full sm:max-w-xs">
+                                    <CategoryManagementControls
+                                        category={category}
+                                    />
+                                </div>
                             </li>
                         ))}
                     </ul>

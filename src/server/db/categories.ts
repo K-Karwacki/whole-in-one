@@ -1,4 +1,3 @@
-
 import "server-only";
 
 import { Prisma } from "@/generated/prisma/client";
@@ -9,9 +8,11 @@ export async function getActiveCategories() {
         where: {
             deletedAt: null,
         },
+
         orderBy: {
             name: "asc",
         },
+
         select: {
             id: true,
             name: true,
@@ -28,6 +29,7 @@ export async function findActiveCategoryById(
             id: categoryId,
             deletedAt: null,
         },
+
         select: {
             id: true,
             name: true,
@@ -41,6 +43,7 @@ export async function createCategoryRecord(name: string) {
             data: {
                 name,
             },
+
             select: {
                 id: true,
                 name: true,
@@ -56,4 +59,62 @@ export async function createCategoryRecord(name: string) {
 
         throw error;
     }
+}
+
+// Update an active category.
+export async function updateCategoryRecord(
+    tx: Prisma.TransactionClient,
+    categoryId: string,
+    name: string,
+) {
+    const result = await tx.category.updateMany({
+        where: {
+            id: categoryId,
+            deletedAt: null,
+        },
+
+        data: {
+            name,
+        },
+    });
+
+    if (result.count !== 1) {
+        return null;
+    }
+
+    return tx.category.findUniqueOrThrow({
+        where: {
+            id: categoryId,
+        },
+
+        select: {
+            id: true,
+            name: true,
+        },
+    });
+}
+
+// Soft-delete a category only when it has no active products.
+export async function archiveCategoryRecord(
+    tx: Prisma.TransactionClient,
+    categoryId: string,
+) {
+    const result = await tx.category.updateMany({
+        where: {
+            id: categoryId,
+            deletedAt: null,
+
+            products: {
+                none: {
+                    deletedAt: null,
+                },
+            },
+        },
+
+        data: {
+            deletedAt: new Date(),
+        },
+    });
+
+    return result.count === 1;
 }
