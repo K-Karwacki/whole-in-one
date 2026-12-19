@@ -30,12 +30,14 @@ export async function registerCategory(
 
     return result;
 }
+
 function revalidateCategoryViews() {
     revalidatePath("/categories");
     revalidatePath("/dashboard");
     revalidatePath("/products");
     revalidatePath("/products/register");
     revalidatePath("/products/low-stock");
+    revalidatePath("/products/[productId]", "page");
 }
 
 export async function renameCategory(

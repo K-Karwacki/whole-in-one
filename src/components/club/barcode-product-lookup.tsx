@@ -13,6 +13,7 @@ import {
   PRODUCT_BARCODE_MAX_LENGTH,
   type BarcodeLookupResult,
 } from "@/schemas/product-registration";
+import Link from "next/link";
 
 export function BarcodeProductLookup() {
   const [barcode, setBarcode] = useState("");
@@ -139,6 +140,14 @@ export function BarcodeProductLookup() {
                 </dl>
             )
         ) : null}
+        {product && (
+            <Link
+                href={`/products/${product.productId}?variantId=${product.id}#adjust-stock`}
+                className="self-start text-sm font-medium text-blue-700 hover:underline dark:text-blue-400"
+            >
+              View product and adjust stock
+            </Link>
+        )}
       </div>
   );
 }

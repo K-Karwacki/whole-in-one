@@ -193,3 +193,52 @@ export async function archiveProductRecord(
         },
     });
 }
+
+export async function getProductDetails(
+    productId: string,
+) {
+    return getPrisma().product.findFirst({
+        where: {
+            id: productId,
+            deletedAt: null,
+
+            category: {
+                deletedAt: null,
+            },
+        },
+
+        select: {
+            id: true,
+            name: true,
+            brand: true,
+
+            category: {
+                select: {
+                    id: true,
+                    name: true,
+                },
+            },
+
+            variants: {
+                where: {
+                    deletedAt: null,
+                },
+
+                orderBy: {
+                    sku: "asc",
+                },
+
+                select: {
+                    id: true,
+                    sku: true,
+                    barcode: true,
+                    size: true,
+                    colour: true,
+                    quantity: true,
+                    minimumQuantity: true,
+                    shelfLocation: true,
+                },
+            },
+        },
+    });
+}

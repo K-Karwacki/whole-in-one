@@ -18,14 +18,32 @@ type StockAdjustmentFormProps = {
         sku: string;
         quantity: number;
     }[];
+
+    initialVariantId?: string;
 };
 
 export function StockAdjustmentForm({
                                         variants,
+                                        initialVariantId,
                                     }: StockAdjustmentFormProps) {
     const router = useRouter();
 
-    const [variantId, setVariantId] = useState("");
+    const [variantId, setVariantId] = useState(() => {
+        if (
+            initialVariantId &&
+            variants.some(
+                (variant) => variant.id === initialVariantId,
+            )
+        ) {
+            return initialVariantId;
+        }
+
+        if (variants.length === 1) {
+            return variants[0]?.id ?? "";
+        }
+
+        return "";
+    });
     const [direction, setDirection] =
         useState<"add" | "remove">("add");
     const [quantity, setQuantity] = useState("");

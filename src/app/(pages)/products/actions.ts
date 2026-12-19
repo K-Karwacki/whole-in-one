@@ -120,11 +120,7 @@ export async function registerProduct(
   const result = await registerInventoryProduct(input);
 
   if (result.success) {
-    revalidatePath("/products");
-    revalidatePath("/dashboard");
-    revalidatePath("/products/stock");
-    revalidatePath("/products/stock/history");
-    revalidatePath("/products/low-stock");
+    revalidateInventoryManagementViews();
   }
 
   return result;
@@ -158,11 +154,7 @@ export async function registerVariant(
   const result = await registerInventoryVariant(input);
 
   if (result.success) {
-    revalidatePath("/products");
-    revalidatePath("/dashboard");
-    revalidatePath("/products/stock");
-    revalidatePath("/products/stock/history");
-    revalidatePath("/products/low-stock");
+    revalidateInventoryManagementViews();
   }
 
   return result;
@@ -174,11 +166,7 @@ export async function adjustStock(
   const result = await adjustInventoryStock(input);
 
   if (result.success) {
-    revalidatePath("/products");
-    revalidatePath("/dashboard");
-    revalidatePath("/products/stock");
-    revalidatePath("/products/stock/history");
-    revalidatePath("/products/low-stock");
+    revalidateInventoryManagementViews();
   }
 
   return result;
@@ -191,6 +179,7 @@ function revalidateInventoryManagementViews() {
   revalidatePath("/products/stock");
   revalidatePath("/products/stock/history");
   revalidatePath("/products/low-stock");
+  revalidatePath("/products/[productId]", "page");
 }
 
 export async function saveProductChanges(

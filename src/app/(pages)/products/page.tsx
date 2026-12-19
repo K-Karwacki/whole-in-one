@@ -207,9 +207,12 @@ async function Products({
                             >
                                 <td className="px-6 py-3">
                                     <div className="flex flex-col gap-2">
-                                        <span className="font-medium">
-                                          {variant.product.name}
-                                        </span>
+                                        <Link
+                                            href={`/products/${variant.product.id}?variantId=${variant.id}`}
+                                            className="font-medium text-blue-700 hover:underline dark:text-blue-400"
+                                        >
+                                            {variant.product.name}
+                                        </Link>
                                         <Link
                                             href={`/products/edit/${variant.product.id}`}
                                             aria-label={`Edit product ${variant.product.name}`}

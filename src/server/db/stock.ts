@@ -89,12 +89,23 @@ export async function createStockMovement(
     });
 }
 
-export async function getStockMovementHistory() {
+export async function getStockMovementHistory(
+    productId?: string,
+) {
     return getPrisma().stockMovement.findMany({
+        where: productId
+            ? {
+                variant: {
+                    productId,
+                },
+            }
+            : {},
+
         orderBy: [
             { createdAt: "desc" },
             { id: "desc" },
         ],
+
         select: {
             id: true,
             quantityChange: true,
