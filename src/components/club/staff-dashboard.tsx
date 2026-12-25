@@ -199,10 +199,10 @@ export async function StaffDashboard({
                                         (product) => (
                                             <div
                                                 key={product.id}
-                                                className="flex flex-wrap items-center justify-between gap-4 p-5"
+                                                className="grid min-w-0 gap-4 p-5 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-center"
                                             >
                                                 {/* Product information */}
-                                                <div className="min-w-0 flex-1">
+                                                <div className="flex min-w-0 flex-col">
                                                     <Link
                                                         href={`/products/${product.id}`}
                                                         className="text-lg font-semibold hover:text-brand-text hover:underline"
@@ -243,7 +243,7 @@ export async function StaffDashboard({
                                                 </div>
 
                                                 {/* Product management controls */}
-                                                <div className="flex flex-wrap items-start gap-2">
+                                                <div className="flex min-w-0 max-w-full flex-wrap items-start gap-2">
                                                     <Link
                                                         href={`/products/edit/${product.id}`}
                                                         aria-label={`Edit ${product.name}`}
