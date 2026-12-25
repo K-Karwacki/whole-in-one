@@ -1,4 +1,3 @@
-
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -15,13 +14,13 @@ export const metadata: Metadata = {
 
 export default function RegisterProductPage() {
     return (
-        <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-8 px-6 py-12">
+        <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-6 py-8">
             <div className="flex flex-col gap-2">
                 <Link
-                    href="/products"
+                    href="/dashboard"
                     className="self-start text-sm font-medium hover:underline"
                 >
-                    Back to products
+                    Back to catalogue
                 </Link>
 
                 <h1 className="text-3xl font-semibold tracking-tight">
@@ -52,7 +51,6 @@ async function RegistrationContent() {
     await requireStaff();
 
     const categories = await getActiveCategories();
-
 
     if (categories.length === 0) {
         return (

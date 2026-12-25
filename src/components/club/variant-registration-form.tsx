@@ -25,10 +25,12 @@ type VariantRegistrationFormProps = {
         name: string;
         brand: string | null;
     }[];
+    defaultProductId?: string;
 };
 
 export function VariantRegistrationForm({
                                             products,
+                                            defaultProductId = "",
                                         }: VariantRegistrationFormProps) {
     const [result, setResult] =
         useState<VariantRegistrationResult | null>(null);
@@ -103,7 +105,7 @@ export function VariantRegistrationForm({
                     <select
                         id="productId"
                         name="productId"
-                        defaultValue=""
+                        defaultValue={defaultProductId}
                         required
                         aria-invalid={Boolean(fieldErrors?.productId)}
                         aria-describedby={

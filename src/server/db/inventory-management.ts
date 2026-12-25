@@ -27,6 +27,23 @@ export async function getProductForEditing(
             name: true,
             brand: true,
             categoryId: true,
+            variants: {
+                where: {
+                    deletedAt: null,
+                },
+                orderBy: {
+                    sku: "asc",
+                },
+                select: {
+                    id: true,
+                    sku: true,
+                    barcode: true,
+                    size: true,
+                    colour: true,
+                    quantity: true,
+                    shelfLocation: true,
+                },
+            },
         },
     });
 }

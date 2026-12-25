@@ -17,20 +17,7 @@ export default function EditVariantPage({
                                             params,
                                         }: PageProps<"/products/variants/edit/[variantId]">) {
     return (
-        <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-8 px-6 py-12">
-            <div className="flex flex-col gap-2">
-                <Link
-                    href="/products"
-                    className="self-start text-sm font-medium hover:underline"
-                >
-                    Back to products
-                </Link>
-
-                <h1 className="text-3xl font-semibold tracking-tight">
-                    Edit variant
-                </h1>
-            </div>
-
+        <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-6 py-8">
             <Suspense
                 fallback={
                     <p role="status" className="text-sm text-zinc-500">
@@ -62,6 +49,23 @@ async function EditVariantContent({
 
     return (
         <>
+            {/* Page heading and return navigation */}
+
+            <div className="flex flex-col gap-2">
+                <Link
+                    href={`/products/edit/${variant.product.id}`}
+                    className="self-start text-sm font-medium hover:underline"
+                >
+                    Back to edit product
+                </Link>
+
+                <h1 className="text-3xl font-semibold tracking-tight">
+                    Edit variant
+                </h1>
+            </div>
+
+            {/* Parent product information */}
+
             <div className="flex flex-col gap-1">
                 <h2 className="text-xl font-semibold">
                     {variant.product.name}
@@ -73,6 +77,8 @@ async function EditVariantContent({
                     </p>
                 )}
             </div>
+
+            {/* Variant editing form */}
 
             <Card>
                 <VariantEditForm variant={variant} />

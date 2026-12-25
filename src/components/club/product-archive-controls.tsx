@@ -41,7 +41,7 @@ export function ProductArchiveControls({
                 if (compact) {
                     router.refresh();
                 } else {
-                    router.replace("/products");
+                    router.replace("/dashboard");
                 }
             } else {
                 setError(result.message);

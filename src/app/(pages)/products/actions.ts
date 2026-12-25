@@ -184,6 +184,7 @@ function revalidateInventoryManagementViews() {
   revalidatePath("/products/stock/history");
   revalidatePath("/products/low-stock");
   revalidatePath("/products/[productId]", "page");
+  revalidatePath("/products/edit/[productId]", "page");
 }
 
 export async function saveProductChanges(

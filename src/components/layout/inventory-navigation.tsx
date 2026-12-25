@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
 import { SignOutButton } from "@/components/auth/sign-out-button";
-import { buttonClassName } from "@/components/ui/button";
+import { BarcodeScanButton } from "@/components/club/barcode-scan-button";
 
 const navigationItems = [
     {
@@ -176,6 +176,13 @@ export function InventorySidebar({
 
 export function InventoryTopbar() {
     const pathname = usePathname();
+    const router = useRouter();
+
+    function handleBarcodeDetected(barcode: string) {
+        router.push(
+            `/products?q=${encodeURIComponent(barcode)}`,
+        );
+    }
 
     return (
         <header className="sticky top-0 z-10 flex min-h-16 items-center justify-between gap-3 border-b border-ui-border bg-surface px-5 py-3">
@@ -183,13 +190,11 @@ export function InventoryTopbar() {
                 {getPageTitle(pathname)}
             </p>
 
-            <Link
-                href="/products#barcode-lookup"
-                aria-label="Go to barcode scanning"
-                className={buttonClassName()}
-            >
-                Scan
-            </Link>
+            <BarcodeScanButton
+                label="Scan"
+                variant="primary"
+                onDetected={handleBarcodeDetected}
+            />
         </header>
     );
 }

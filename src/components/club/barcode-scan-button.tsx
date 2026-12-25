@@ -80,12 +80,14 @@ type BarcodeScanButtonProps = {
   onDetected(barcode: string): void;
   disabled?: boolean;
   label?: string;
+  variant?: "primary" | "secondary";
 };
 
 export function BarcodeScanButton({
-  onDetected,
-  disabled,
-  label = "Scan barcode",
+    onDetected,
+    disabled,
+    label = "Scan barcode",
+    variant = "secondary",
 }: BarcodeScanButtonProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [scanning, setScanning] = useState(false);
@@ -127,7 +129,7 @@ export function BarcodeScanButton({
         onChange={handlePhoto}
       />
       <Button
-        variant="secondary"
+        variant={variant}
         className="self-start"
         disabled={disabled || scanning}
         onClick={() => inputRef.current?.click()}
