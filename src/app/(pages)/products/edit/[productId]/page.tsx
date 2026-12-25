@@ -12,6 +12,10 @@ import { buttonClassName } from "@/components/ui/button";
 import { requireStaff } from "@/server/auth/session";
 import { getActiveCategories } from "@/server/db/categories";
 import { getProductForEditing } from "@/server/db/inventory-management";
+import {
+    managementActionClassName,
+    ManagementActionContent,
+} from "@/components/ui/management-action";
 
 export const metadata: Metadata = {
     title: "Edit product",
@@ -138,9 +142,9 @@ async function EditProductContent({
                                 <Link
                                     href={`/products/variants/edit/${variant.id}`}
                                     aria-label={`Edit variant ${variant.sku}`}
-                                    className={buttonClassName("secondary")}
+                                    className={managementActionClassName("edit")}
                                 >
-                                    Edit
+                                    <ManagementActionContent action="edit" />
                                 </Link>
                             </div>
                         ))}

@@ -12,6 +12,10 @@ import {
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/text-field";
 import { CATEGORY_NAME_MAX_LENGTH } from "@/schemas/category";
+import {
+    managementActionClassName,
+    ManagementActionContent,
+} from "@/components/ui/management-action";
 
 type CategoryManagementControlsProps = {
     category: {
@@ -182,13 +186,15 @@ export function CategoryManagementControls({
                                     />
                                 </button>
                             ) : (
-                                <Button
+                                <button
                                     type="button"
                                     onClick={startEditing}
                                     disabled={pending}
+                                    aria-label={`Edit ${category.name}`}
+                                    className={managementActionClassName("edit")}
                                 >
-                                    Edit
-                                </Button>
+                                    <ManagementActionContent action="edit" />
+                                </button>
                             )}
 
                             {/* Delete category button */}
@@ -201,7 +207,7 @@ export function CategoryManagementControls({
                                 className={
                                     compact
                                         ? "inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-zinc-500 transition-colors hover:bg-red-50 hover:text-red-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 disabled:opacity-50"
-                                        : "rounded-md px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/20"
+                                        : managementActionClassName("delete")
                                 }
                             >
                                 {compact ? (
@@ -211,7 +217,7 @@ export function CategoryManagementControls({
                                         aria-hidden="true"
                                     />
                                 ) : (
-                                    "Delete"
+                                    <ManagementActionContent action="delete" />
                                 )}
                             </button>
                         </div>

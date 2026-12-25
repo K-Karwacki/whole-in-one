@@ -4,7 +4,10 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { Card } from "@/components/ui/card";
-import { buttonClassName } from "@/components/ui/button";
+import {
+    managementActionClassName,
+    ManagementActionContent,
+} from "@/components/ui/management-action";
 import { StockQuantityControl } from "@/components/club/stock-quantity-control";
 import { StockHistoryTable } from "@/components/club/stock-history-table";
 
@@ -93,9 +96,12 @@ async function ProductDetailsContent({
 
                     <Link
                         href={`/products/edit/${product.id}`}
-                        className={buttonClassName()}
+                        className={managementActionClassName("edit")}
                     >
-                        Edit product
+                        <ManagementActionContent
+                            action="edit"
+                            label="Edit product"
+                        />
                     </Link>
                 </div>
             </div>
@@ -134,9 +140,13 @@ async function ProductDetailsContent({
 
                                     <Link
                                         href={`/products/variants/edit/${variant.id}`}
-                                        className="text-sm font-medium text-brand-text hover:underline"
+                                        aria-label={`Edit variant ${variant.sku}`}
+                                        className={managementActionClassName("edit")}
                                     >
-                                        Edit variant
+                                        <ManagementActionContent
+                                            action="edit"
+                                            label="Edit variant"
+                                        />
                                     </Link>
                                 </div>
 

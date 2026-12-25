@@ -1,6 +1,4 @@
 import Link from "next/link";
-import { Pencil } from "lucide-react";
-
 import { Card } from "@/components/ui/card";
 import { buttonClassName } from "@/components/ui/button";
 
@@ -9,6 +7,10 @@ import { getCatalogOverview } from "@/server/db/dashboard";
 
 import { CategoryManagementControls } from "@/components/club/category-management-controls";
 import { ProductArchiveControls } from "@/components/club/product-archive-controls";
+import {
+    managementActionClassName,
+    ManagementActionContent,
+} from "@/components/ui/management-action";
 
 type StaffDashboardProps = Pick<
     PageProps<"/dashboard">,
@@ -245,14 +247,9 @@ export async function StaffDashboard({
                                                     <Link
                                                         href={`/products/edit/${product.id}`}
                                                         aria-label={`Edit ${product.name}`}
-                                                        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-ui-border bg-background px-4 py-2 text-sm font-medium text-brand-text transition-colors hover:bg-brand-secondary/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-text"
+                                                        className={managementActionClassName("edit")}
                                                     >
-                                                        <Pencil
-                                                            size={16}
-                                                            aria-hidden="true"
-                                                        />
-
-                                                        Edit
+                                                        <ManagementActionContent action="edit" />
                                                     </Link>
 
                                                     <ProductArchiveControls

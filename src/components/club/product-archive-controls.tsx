@@ -2,7 +2,10 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Trash2 } from "lucide-react";
+import {
+    managementActionClassName,
+    ManagementActionContent,
+} from "@/components/ui/management-action";
 
 import { archiveProduct } from "@/app/(pages)/products/actions";
 
@@ -76,24 +79,20 @@ export function ProductArchiveControls({
                 <button
                     type="button"
                     aria-label={`Delete ${productName}`}
+                    disabled={pending}
                     onClick={() => {
                         setConfirming(true);
                         setError(null);
                     }}
-                    className={
-                        compact
-                            ? "inline-flex min-h-11 items-center justify-center gap-2 self-start rounded-lg border border-red-200 px-4 py-2 text-sm font-medium text-red-700 transition-colors hover:bg-red-50 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-950"
-                            : "self-start rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700"
-                    }
-                >
-                    {compact && (
-                        <Trash2
-                            size={16}
-                            aria-hidden="true"
-                        />
+                    className={managementActionClassName(
+                        "delete",
+                        "self-start",
                     )}
-
-                    {compact ? "Delete" : "Delete product"}
+                >
+                    <ManagementActionContent
+                        action="delete"
+                        label={compact ? "Delete" : "Delete product"}
+                    />
                 </button>
             ) : (
                 <div className="flex flex-col gap-3 rounded-md border border-red-200 p-4 dark:border-red-800">
