@@ -5,8 +5,11 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   reactCompiler: true,
-  // Lets phones on the local network use the dev server (e.g. for camera testing).
+  devIndicators: false,
+
+  // Lets phones on the local network use the dev server.
   allowedDevOrigins: ["192.168.1.*"],
+
   turbopack: {
     rules: {
       "*.css": {

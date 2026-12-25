@@ -14,6 +14,7 @@ import {
     X,
     UserRound,
 } from "lucide-react";
+import Image from "next/image";
 
 const navigationItems = [
     {
@@ -156,29 +157,47 @@ function InventoryBrand({
             onClick={onNavigate}
             className={
                 compact
-                    ? "min-w-0 flex-1 text-white"
-                    : "block bg-brand-primary px-6 py-6 text-white"
+                    ? "flex min-w-0 flex-1 items-center gap-2 text-white"
+                    : "flex items-center gap-3 bg-brand-primary px-6 py-6 text-white"
             }
         >
-            <p
-                className={
+            <div
+                className={`relative shrink-0 ${
                     compact
-                        ? "text-base font-bold"
-                        : "text-lg font-bold"
-                }
+                        ? "h-9 w-9"
+                        : "h-12 w-12"
+                }`}
             >
-                Blåvandshuk
-            </p>
+                <Image
+                    src="/images/golfcenter-logo.png"
+                    alt=""
+                    fill
+                    sizes="48px"
+                    className="object-contain"
+                />
+            </div>
 
-            <p
-                className={
-                    compact
-                        ? "text-xs text-brand-secondary"
-                        : "text-sm text-brand-secondary"
-                }
-            >
-                Golfcenter Inventory
-            </p>
+            <div className="min-w-0">
+                <p
+                    className={
+                        compact
+                            ? "text-base font-bold"
+                            : "text-lg font-bold"
+                    }
+                >
+                    Blåvandshuk
+                </p>
+
+                <p
+                    className={
+                        compact
+                            ? "text-xs text-brand-secondary"
+                            : "text-sm text-brand-secondary"
+                    }
+                >
+                    Golfcenter Inventory
+                </p>
+            </div>
         </Link>
     );
 }
