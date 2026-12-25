@@ -5,27 +5,37 @@ import { usePathname, useRouter } from "next/navigation";
 
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { BarcodeScanButton } from "@/components/club/barcode-scan-button";
+import {
+    SlidersHorizontal,
+    Search,
+    TriangleAlert,
+    History,
+} from "lucide-react";
 
 const navigationItems = [
     {
         label: "Manage products",
         href: "/dashboard",
         section: "manage",
+        icon: SlidersHorizontal,
     },
     {
         label: "Find product",
         href: "/products",
         section: "find",
+        icon: Search,
     },
     {
         label: "Low-stock alerts",
         href: "/products/low-stock",
         section: "low-stock",
+        icon: TriangleAlert,
     },
     {
         label: "History",
         href: "/products/stock/history",
         section: "history",
+        icon: History,
     },
 ] as const;
 
@@ -137,33 +147,48 @@ export function InventorySidebar({
 
             <nav
                 aria-label="Inventory navigation"
-                className="grid grid-cols-2 gap-2 p-3 sm:grid-cols-4 md:flex md:flex-col"
+                className="grid grid-cols-2 gap-2 p-3 md:flex md:flex-col"
             >
                 {navigationItems.map((item) => {
                     const active = activeSection === item.section;
+                    const Icon = item.icon;
 
                     return (
                         <Link
                             key={item.href}
                             href={item.href}
                             aria-current={active ? "page" : undefined}
-                            className={`flex min-h-12 items-center rounded-lg px-4 py-3 text-sm transition-colors ${
+                            className={`flex min-h-12 items-center gap-2 rounded-lg px-2 py-3 text-sm transition-colors sm:px-3 md:px-4 ${
                                 active
                                     ? "border border-brand-secondary bg-brand-secondary/25 font-semibold text-brand-text"
                                     : "border border-transparent font-medium hover:bg-brand-secondary/10"
                             }`}
                         >
-                            <span>{item.label}</span>
+                            <Icon
+                                size={18}
+                                strokeWidth={1.8}
+                                aria-hidden="true"
+                                className={`shrink-0 ${
+                                    active
+                                        ? "text-brand-text"
+                                        : "text-zinc-500"
+                                }`}
+                            />
 
-                            {item.section === "low-stock" && hasLowStockAlerts && (
-                                <span
-                                    role="img"
-                                    aria-label="Stock levels require attention"
-                                    className="ml-auto inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-red-600 text-xs font-bold text-white"
-                                >
-        !
-    </span>
-                            )}
+                            <span className="min-w-0 break-words">
+                    {item.label}
+                </span>
+
+                            {item.section === "low-stock" &&
+                                hasLowStockAlerts && (
+                                    <span
+                                        role="img"
+                                        aria-label="Stock levels require attention"
+                                        className="ml-auto inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-red-600 text-xs font-bold text-white"
+                                    >
+                            !
+                        </span>
+                                )}
                         </Link>
                     );
                 })}
