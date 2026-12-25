@@ -109,10 +109,12 @@ function getPageTitle(pathname: string) {
 
 type InventorySidebarProps = {
     staffEmail: string;
+    hasLowStockAlerts: boolean;
 };
 
 export function InventorySidebar({
                                      staffEmail,
+                                     hasLowStockAlerts,
                                  }: InventorySidebarProps) {
     const pathname = usePathname();
 
@@ -151,7 +153,17 @@ export function InventorySidebar({
                                     : "border border-transparent font-medium hover:bg-brand-secondary/10"
                             }`}
                         >
-                            {item.label}
+                            <span>{item.label}</span>
+
+                            {item.section === "low-stock" && hasLowStockAlerts && (
+                                <span
+                                    role="img"
+                                    aria-label="Stock levels require attention"
+                                    className="ml-auto inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-red-600 text-xs font-bold text-white"
+                                >
+        !
+    </span>
+                            )}
                         </Link>
                     );
                 })}

@@ -176,6 +176,7 @@ export async function adjustStock(
 }
 
 function revalidateInventoryManagementViews() {
+  revalidatePath("/", "layout");
   revalidatePath("/products");
   revalidatePath("/dashboard");
   revalidatePath("/products/archived");

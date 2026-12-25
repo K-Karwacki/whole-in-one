@@ -13,6 +13,7 @@ import {
 import { getStaffAccess } from "@/server/auth/session";
 
 import "./globals.css";
+import { hasLowStockAlerts } from "@/server/db/stock";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -58,37 +59,42 @@ export default function RootLayout({
 }
 
 async function SiteShell({
-                           children,
+                             children,
                          }: {
-  children: ReactNode;
+    children: ReactNode;
 }) {
-  const staff = await getStaffAccess();
+    const staff = await getStaffAccess();
 
-  if (!staff) {
+    if (!staff) {
+        return (
+            <div className="flex min-h-dvh flex-col">
+                <SiteHeader />
+
+                <main className="flex flex-1 flex-col">
+                    {children}
+                </main>
+
+                <SiteFooter />
+            </div>
+        );
+    }
+
+    const hasAlerts = await hasLowStockAlerts();
+
     return (
-        <div className="flex min-h-dvh flex-col">
-          <SiteHeader />
+        <div className="flex min-h-dvh flex-col md:flex-row">
+            <InventorySidebar
+                staffEmail={staff.email}
+                hasLowStockAlerts={hasAlerts}
+            />
 
-          <main className="flex flex-1 flex-col">
-            {children}
-          </main>
+            <div className="flex min-w-0 flex-1 flex-col">
+                <InventoryTopbar />
 
-          <SiteFooter />
+                <main className="flex min-w-0 flex-1 flex-col">
+                    {children}
+                </main>
+            </div>
         </div>
     );
-  }
-
-  return (
-      <div className="flex min-h-dvh flex-col md:flex-row">
-        <InventorySidebar staffEmail={staff.email} />
-
-        <div className="flex min-w-0 flex-1 flex-col">
-          <InventoryTopbar />
-
-          <main className="flex min-w-0 flex-1 flex-col">
-            {children}
-          </main>
-        </div>
-      </div>
-  );
 }

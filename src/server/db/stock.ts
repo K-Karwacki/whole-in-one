@@ -20,6 +20,8 @@ function activeVariantWhere(
     };
 }
 
+// Find an active variant for stock adjustment
+
 export async function findActiveVariantForStockAdjustment(
     tx: Prisma.TransactionClient,
     variantId: string,
@@ -33,6 +35,8 @@ export async function findActiveVariantForStockAdjustment(
     });
 }
 
+// Update the current stock quantity
+
 export async function updateVariantStock(
     tx: Prisma.TransactionClient,
     variantId: string,
@@ -41,7 +45,6 @@ export async function updateVariantStock(
     const result = await tx.variant.updateMany({
         where: {
             ...activeVariantWhere(variantId),
-
             quantity:
                 quantityChange < 0
                     ? { gte: -quantityChange }
@@ -71,6 +74,8 @@ export async function updateVariantStock(
     });
 }
 
+// Record stock movement
+
 export async function createStockMovement(
     tx: Prisma.TransactionClient,
     variantId: string,
@@ -89,6 +94,8 @@ export async function createStockMovement(
     });
 }
 
+// Retrieve stock movement history
+
 export async function getStockMovementHistory(
     productId?: string,
 ) {
@@ -100,17 +107,14 @@ export async function getStockMovementHistory(
                 },
             }
             : {},
-
         orderBy: [
             { createdAt: "desc" },
             { id: "desc" },
         ],
-
         select: {
             id: true,
             quantityChange: true,
             createdAt: true,
-
             variant: {
                 select: {
                     id: true,
@@ -118,7 +122,6 @@ export async function getStockMovementHistory(
                     size: true,
                     colour: true,
                     deletedAt: true,
-
                     product: {
                         select: {
                             name: true,
@@ -128,7 +131,6 @@ export async function getStockMovementHistory(
                     },
                 },
             },
-
             user: {
                 select: {
                     email: true,
@@ -138,25 +140,32 @@ export async function getStockMovementHistory(
     });
 }
 
+// Shared condition for low-stock variants
+
+function getLowStockWhere(
+    prisma: ReturnType<typeof getPrisma>,
+): Prisma.VariantWhereInput {
+    return {
+        deletedAt: null,
+        quantity: {
+            lt: prisma.variant.fields.minimumQuantity,
+        },
+        product: {
+            deletedAt: null,
+            category: {
+                deletedAt: null,
+            },
+        },
+    };
+}
+
+// Retrieve all low-stock variants
+
 export async function getLowStockVariants() {
     const prisma = getPrisma();
 
     return prisma.variant.findMany({
-        where: {
-            deletedAt: null,
-
-            quantity: {
-                lt: prisma.variant.fields.minimumQuantity,
-            },
-
-            product: {
-                deletedAt: null,
-                category: {
-                    deletedAt: null,
-                },
-            },
-        },
-
+        where: getLowStockWhere(prisma),
         select: {
             id: true,
             sku: true,
@@ -165,12 +174,10 @@ export async function getLowStockVariants() {
             quantity: true,
             minimumQuantity: true,
             shelfLocation: true,
-
             product: {
                 select: {
                     name: true,
                     brand: true,
-
                     category: {
                         select: {
                             name: true,
@@ -179,10 +186,24 @@ export async function getLowStockVariants() {
                 },
             },
         },
-
         orderBy: [
             { quantity: "asc" },
             { sku: "asc" },
         ],
     });
+}
+
+// Check whether any active low-stock variants exist
+
+export async function hasLowStockAlerts() {
+    const prisma = getPrisma();
+
+    const variant = await prisma.variant.findFirst({
+        where: getLowStockWhere(prisma),
+        select: {
+            id: true,
+        },
+    });
+
+    return variant !== null;
 }
