@@ -2,8 +2,12 @@ import Link from "next/link";
 
 import { Card } from "@/components/ui/card";
 import { buttonClassName } from "@/components/ui/button";
+
 import { requireStaff } from "@/server/auth/session";
 import { getCatalogOverview } from "@/server/db/dashboard";
+
+import { CategoryManagementControls } from "@/components/club/category-management-controls";
+import { ProductArchiveControls } from "@/components/club/product-archive-controls";
 
 type StaffDashboardProps = Pick<
     PageProps<"/dashboard">,
@@ -52,6 +56,7 @@ export async function StaffDashboard({
                 </div>
 
                 <div className="flex flex-wrap gap-3">
+
                     <Link
                         href="/categories"
                         className={buttonClassName("secondary")}
@@ -99,29 +104,48 @@ export async function StaffDashboard({
                                     selectedCategory?.id === category.id;
 
                                 return (
-                                    <Link
+                                    <div
                                         key={category.id}
-                                        href={`/dashboard?categoryId=${encodeURIComponent(category.id)}`}
-                                        aria-current={
-                                            isSelected ? "true" : undefined
-                                        }
-                                        className={`flex min-h-16 flex-col justify-center gap-1 px-4 py-3 transition-colors ${
+                                        className={`flex flex-col transition-colors ${
                                             isSelected
-                                                ? "bg-brand-secondary/20 text-brand-text"
+                                                ? "bg-brand-secondary/20"
                                                 : "hover:bg-brand-secondary/10"
                                         }`}
                                     >
-                                        <span className="font-semibold">
-                                            {category.name}
-                                        </span>
+                                        <Link
+                                            href={`/dashboard?categoryId=${encodeURIComponent(category.id)}`}
+                                            aria-current={
+                                                isSelected
+                                                    ? "true"
+                                                    : undefined
+                                            }
+                                            className={`flex min-h-16 flex-col justify-center gap-1 px-4 py-3 ${
+                                                isSelected
+                                                    ? "text-brand-text"
+                                                    : ""
+                                            }`}
+                                        >
+                                            <span className="font-semibold">
+                                                {category.name}
+                                            </span>
 
-                                        <span className="text-xs text-zinc-500 dark:text-zinc-400">
-                                            {category.productCount}{" "}
-                                            {category.productCount === 1
-                                                ? "product"
-                                                : "products"}
-                                        </span>
-                                    </Link>
+                                            <span className="text-xs text-zinc-500 dark:text-zinc-400">
+                                                {category.productCount}{" "}
+                                                {category.productCount === 1
+                                                    ? "product"
+                                                    : "products"}
+                                            </span>
+                                        </Link>
+
+                                        <div className="px-4 pb-3">
+                                            <CategoryManagementControls
+                                                category={{
+                                                    id: category.id,
+                                                    name: category.name,
+                                                }}
+                                            />
+                                        </div>
+                                    </div>
                                 );
                             })}
                         </nav>
@@ -181,6 +205,8 @@ export async function StaffDashboard({
                                                 key={product.id}
                                                 className="flex flex-wrap items-center justify-between gap-4 p-5"
                                             >
+                                                {/* Product information */}
+
                                                 <div className="min-w-0 flex-1">
                                                     <Link
                                                         href={`/products/${product.id}`}
@@ -202,7 +228,9 @@ export async function StaffDashboard({
                                                         {product.variantCount === 1
                                                             ? "variant"
                                                             : "variants"}
+
                                                         {" · "}
+
                                                         <span className="font-semibold">
                                                             {product.totalStock}
                                                         </span>{" "}
@@ -219,7 +247,9 @@ export async function StaffDashboard({
                                                     )}
                                                 </div>
 
-                                                <div className="flex flex-wrap gap-2">
+                                                {/* Product management controls */}
+
+                                                <div className="flex flex-wrap items-start gap-2">
                                                     <Link
                                                         href={`/products/edit/${product.id}`}
                                                         className={buttonClassName(
@@ -228,6 +258,12 @@ export async function StaffDashboard({
                                                     >
                                                         Edit
                                                     </Link>
+
+                                                    <ProductArchiveControls
+                                                        productId={product.id}
+                                                        productName={product.name}
+                                                        mode="catalogue"
+                                                    />
                                                 </div>
                                             </div>
                                         ),

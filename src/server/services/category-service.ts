@@ -21,6 +21,15 @@ import {
     type CategoryDeleteResult,
 } from "@/schemas/category";
 
+import { restoreCategoryRecord } from "@/server/db/categories";
+
+import {
+    categoryRestoreSchema,
+    type CategoryRestoreResult,
+} from "@/schemas/category";
+
+import { findCategoryByNameIncludingArchived } from "@/server/db/categories";
+
 // Create category
 export async function createCategory(
     input: unknown,
@@ -42,6 +51,22 @@ export async function createCategory(
     );
 
     if (!category) {
+        const existingCategory =
+            await findCategoryByNameIncludingArchived(
+                parsed.data.name,
+            );
+
+        if (existingCategory?.deletedAt) {
+            return {
+                success: false,
+                message:
+                    "This category is archived. Restore it from Archived categories instead.",
+                fieldErrors: {
+                    name: ["This category is currently archived."],
+                },
+            };
+        }
+
         return {
             success: false,
             message: "A category with that name already exists.",
@@ -209,6 +234,66 @@ export async function deleteCategory(
         return {
             success: false,
             message: "Unable to delete the category. Please try again.",
+        };
+    }
+}
+
+export async function restoreCategory(
+    input: unknown,
+): Promise<CategoryRestoreResult> {
+    await requireStaff();
+
+    const parsed = categoryRestoreSchema.safeParse(input);
+
+    if (!parsed.success) {
+        return {
+            success: false,
+            message: "Invalid category.",
+            fieldErrors: z.flattenError(parsed.error).fieldErrors,
+        };
+    }
+
+    const { categoryId } = parsed.data;
+
+    try {
+        const restored = await getPrisma().$transaction(
+            async (tx) => {
+                return restoreCategoryRecord(tx, categoryId);
+            },
+            {
+                isolationLevel:
+                Prisma.TransactionIsolationLevel.Serializable,
+            },
+        );
+
+        if (!restored) {
+            return {
+                success: false,
+                message: "This category is not archived or no longer exists.",
+            };
+        }
+
+        return {
+            success: true,
+            categoryId,
+        };
+    } catch (error) {
+        if (
+            error instanceof Prisma.PrismaClientKnownRequestError &&
+            error.code === "P2034"
+        ) {
+            return {
+                success: false,
+                message:
+                    "The category was changed by another operation. Please try again.",
+            };
+        }
+
+        console.error("Category restoration failed.", error);
+
+        return {
+            success: false,
+            message: "Unable to restore the category. Please try again.",
         };
     }
 }

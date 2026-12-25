@@ -1,19 +1,32 @@
-
 "use server";
 
 import { revalidatePath } from "next/cache";
 
-import { createCategory } from "@/server/services/category-service";
-import type { CategoryResult } from "@/schemas/category";
 import {
+    createCategory,
     updateCategory,
     deleteCategory,
+    restoreCategory,
 } from "@/server/services/category-service";
 
 import type {
+    CategoryResult,
     CategoryUpdateResult,
     CategoryDeleteResult,
+    CategoryRestoreResult,
 } from "@/schemas/category";
+
+function revalidateCategoryViews() {
+    revalidatePath("/categories");
+    revalidatePath("/dashboard");
+    revalidatePath("/products");
+    revalidatePath("/products/register");
+    revalidatePath("/products/archived");
+    revalidatePath("/products/low-stock");
+    revalidatePath("/products/[productId]", "page");
+}
+
+// Create category
 export async function registerCategory(
     formData: FormData,
 ): Promise<CategoryResult> {
@@ -24,22 +37,13 @@ export async function registerCategory(
     });
 
     if (result.success) {
-        revalidatePath("/categories");
-        revalidatePath("/products/register");
+        revalidateCategoryViews();
     }
 
     return result;
 }
 
-function revalidateCategoryViews() {
-    revalidatePath("/categories");
-    revalidatePath("/dashboard");
-    revalidatePath("/products");
-    revalidatePath("/products/register");
-    revalidatePath("/products/low-stock");
-    revalidatePath("/products/[productId]", "page");
-}
-
+// Rename category
 export async function renameCategory(
     input: unknown,
 ): Promise<CategoryUpdateResult> {
@@ -52,10 +56,24 @@ export async function renameCategory(
     return result;
 }
 
+// Delete category
 export async function removeCategory(
     input: unknown,
 ): Promise<CategoryDeleteResult> {
     const result = await deleteCategory(input);
+
+    if (result.success) {
+        revalidateCategoryViews();
+    }
+
+    return result;
+}
+
+// Restore category
+export async function restoreArchivedCategory(
+    input: unknown,
+): Promise<CategoryRestoreResult> {
+    const result = await restoreCategory(input);
 
     if (result.success) {
         revalidateCategoryViews();

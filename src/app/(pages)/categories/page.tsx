@@ -7,7 +7,11 @@ import { CategoryManagementControls } from "@/components/club/category-managemen
 import { Card } from "@/components/ui/card";
 
 import { requireStaff } from "@/server/auth/session";
-import { getActiveCategories } from "@/server/db/categories";
+import {
+    getActiveCategories,
+    getArchivedCategories,
+} from "@/server/db/categories";
+import { CategoryRestoreControls } from "@/components/club/category-restore-controls";
 
 export const metadata: Metadata = {
     title: "Categories",
@@ -32,7 +36,10 @@ export default function CategoriesPage() {
 async function CategoriesContent() {
     await requireStaff();
 
-    const categories = await getActiveCategories();
+    const [categories, archivedCategories] = await Promise.all([
+        getActiveCategories(),
+        getArchivedCategories(),
+    ]);
 
     return (
         <>
@@ -53,6 +60,7 @@ async function CategoriesContent() {
                 </p>
             </div>
 
+            {/* Create category */}
             <Card className="flex flex-col gap-5">
                 <h2 className="text-xl font-semibold">
                     Create category
@@ -61,6 +69,7 @@ async function CategoriesContent() {
                 <CategoryRegistrationForm />
             </Card>
 
+            {/* Active categories */}
             <Card className="flex flex-col gap-5">
                 <h2 className="text-xl font-semibold">
                     Existing categories
@@ -89,6 +98,60 @@ async function CategoriesContent() {
                                         category={category}
                                     />
                                 </div>
+                            </li>
+                        ))}
+                    </ul>
+                )}
+            </Card>
+
+            {/* Archived categories */}
+            <Card className="flex flex-col gap-5">
+                <div className="flex flex-col gap-2">
+                    <h2 className="text-xl font-semibold">
+                        Archived categories
+                    </h2>
+
+                    <p className="text-sm text-zinc-500 dark:text-zinc-400">
+                        Categories removed from the active catalogue.
+                    </p>
+                </div>
+
+                {archivedCategories.length === 0 ? (
+                    <p
+                        role="status"
+                        className="text-sm text-zinc-500 dark:text-zinc-400"
+                    >
+                        No archived categories.
+                    </p>
+                ) : (
+                    <ul className="divide-y divide-zinc-200 dark:divide-zinc-800">
+                        {archivedCategories.map((category) => (
+                            <li
+                                key={category.id}
+                                className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between"
+                            >
+                                <div className="flex flex-col gap-1">
+                                    <p className="text-sm font-medium">
+                                        {category.name}
+                                    </p>
+
+                                    <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                                        Archived on{" "}
+                                        {category.deletedAt?.toLocaleString(
+                                            "en-DK",
+                                            {
+                                                timeZone: "Europe/Copenhagen",
+                                                dateStyle: "medium",
+                                                timeStyle: "short",
+                                            },
+                                        ) ?? "-"}
+                                    </p>
+                                </div>
+
+                                <CategoryRestoreControls
+                                    categoryId={category.id}
+                                    categoryName={category.name}
+                                />
                             </li>
                         ))}
                     </ul>

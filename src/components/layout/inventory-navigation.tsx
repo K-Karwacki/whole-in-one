@@ -34,7 +34,10 @@ function getActiveSection(pathname: string) {
         return "low-stock";
     }
 
-    if (pathname.startsWith("/products/stock/history")) {
+    if (
+        pathname.startsWith("/products/stock/history") ||
+        pathname === "/products/archived"
+    ) {
         return "history";
     }
 
@@ -85,6 +88,10 @@ function getPageTitle(pathname: string) {
         return "Stock movement history";
     }
 
+    if (pathname === "/products/archived") {
+        return "Archived products";
+    }
+
     if (pathname === "/products/stock") {
         return "Adjust stock";
     }
@@ -108,6 +115,7 @@ export function InventorySidebar({
                                      staffEmail,
                                  }: InventorySidebarProps) {
     const pathname = usePathname();
+
     const activeSection = getActiveSection(pathname);
 
     return (

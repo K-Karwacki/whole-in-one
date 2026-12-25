@@ -35,12 +35,15 @@ import type {
   ProductUpdateResult,
   VariantUpdateResult,
 } from "@/schemas/inventory-update";
+
 import {
   archiveInventoryProduct,
+  restoreInventoryProduct,
 } from "@/server/services/inventory-management-service";
 
 import type {
   ProductArchiveResult,
+  ProductRestoreResult,
 } from "@/schemas/inventory-update";
 
 export async function findProduct(
@@ -175,6 +178,7 @@ export async function adjustStock(
 function revalidateInventoryManagementViews() {
   revalidatePath("/products");
   revalidatePath("/dashboard");
+  revalidatePath("/products/archived");
   revalidatePath("/products/variants/register");
   revalidatePath("/products/stock");
   revalidatePath("/products/stock/history");
@@ -218,6 +222,29 @@ export async function archiveProduct(
     input: unknown,
 ): Promise<ProductArchiveResult> {
   const result = await archiveInventoryProduct(input);
+
+  if (result.success) {
+    revalidateInventoryManagementViews();
+
+    revalidatePath(
+        `/products/edit/${result.productId}`,
+    );
+
+    revalidatePath(
+        "/products/variants/edit/[variantId]",
+        "page",
+    );
+
+    revalidatePath("/categories");
+  }
+
+  return result;
+}
+
+export async function restoreArchivedProduct(
+    input: unknown,
+): Promise<ProductRestoreResult> {
+  const result = await restoreInventoryProduct(input);
 
   if (result.success) {
     revalidateInventoryManagementViews();

@@ -242,3 +242,89 @@ export async function getProductDetails(
         },
     });
 }
+
+export async function getArchivedProducts() {
+    return getPrisma().product.findMany({
+        where: {
+            deletedAt: {
+                not: null,
+            },
+        },
+        orderBy: [
+            { deletedAt: "desc" },
+            { name: "asc" },
+        ],
+        select: {
+            id: true,
+            name: true,
+            brand: true,
+            deletedAt: true,
+            category: {
+                select: {
+                    id: true,
+                    name: true,
+                    deletedAt: true,
+                },
+            },
+            variants: {
+                select: {
+                    id: true,
+                    sku: true,
+                    barcode: true,
+                    quantity: true,
+                    deletedAt: true,
+                },
+                orderBy: {
+                    sku: "asc",
+                },
+            },
+        },
+    });
+}
+
+export async function findArchivedProductForRestoration(
+    tx: Prisma.TransactionClient,
+    productId: string,
+) {
+    return tx.product.findFirst({
+        where: {
+            id: productId,
+            deletedAt: {
+                not: null,
+            },
+        },
+        select: {
+            id: true,
+            name: true,
+            category: {
+                select: {
+                    id: true,
+                    name: true,
+                    deletedAt: true,
+                },
+            },
+        },
+    });
+}
+
+export async function restoreProductRecord(
+    tx: Prisma.TransactionClient,
+    productId: string,
+) {
+    const result = await tx.product.updateMany({
+        where: {
+            id: productId,
+            deletedAt: {
+                not: null,
+            },
+            category: {
+                deletedAt: null,
+            },
+        },
+        data: {
+            deletedAt: null,
+        },
+    });
+
+    return result.count === 1;
+}

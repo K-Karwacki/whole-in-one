@@ -101,3 +101,9 @@ export type ProductArchiveResult =
         Record<keyof ProductArchiveInput, string[]>
     >;
 };
+
+// Product restoration
+
+export const productRestoreSchema = productArchiveSchema;
+
+export type ProductRestoreResult = ProductArchiveResult;

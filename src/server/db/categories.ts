@@ -118,3 +118,56 @@ export async function archiveCategoryRecord(
 
     return result.count === 1;
 }
+
+export async function getArchivedCategories() {
+    return getPrisma().category.findMany({
+        where: {
+            deletedAt: {
+                not: null,
+            },
+        },
+        orderBy: [
+            { deletedAt: "desc" },
+            { name: "asc" },
+        ],
+        select: {
+            id: true,
+            name: true,
+            deletedAt: true,
+        },
+    });
+}
+
+export async function restoreCategoryRecord(
+    tx: Prisma.TransactionClient,
+    categoryId: string,
+) {
+    const result = await tx.category.updateMany({
+        where: {
+            id: categoryId,
+            deletedAt: {
+                not: null,
+            },
+        },
+        data: {
+            deletedAt: null,
+        },
+    });
+
+    return result.count === 1;
+}
+
+export async function findCategoryByNameIncludingArchived(
+    name: string,
+) {
+    return getPrisma().category.findUnique({
+        where: {
+            name,
+        },
+        select: {
+            id: true,
+            name: true,
+            deletedAt: true,
+        },
+    });
+}

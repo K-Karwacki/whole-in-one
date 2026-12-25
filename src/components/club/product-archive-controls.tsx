@@ -8,17 +8,21 @@ import { archiveProduct } from "@/app/(pages)/products/actions";
 type ProductArchiveControlsProps = {
     productId: string;
     productName: string;
+    mode?: "page" | "catalogue";
 };
 
 export function ProductArchiveControls({
                                            productId,
                                            productName,
+                                           mode = "page",
                                        }: ProductArchiveControlsProps) {
     const router = useRouter();
 
     const [confirming, setConfirming] = useState(false);
     const [pending, setPending] = useState(false);
     const [error, setError] = useState<string | null>(null);
+
+    const compact = mode === "catalogue";
 
     async function handleArchive() {
         if (pending) return;
@@ -32,7 +36,13 @@ export function ProductArchiveControls({
             });
 
             if (result.success) {
-                router.replace("/products");
+                setConfirming(false);
+
+                if (compact) {
+                    router.refresh();
+                } else {
+                    router.replace("/products");
+                }
             } else {
                 setError(result.message);
             }
@@ -46,22 +56,36 @@ export function ProductArchiveControls({
     }
 
     return (
-        <div className="flex flex-col gap-4" aria-busy={pending}>
-            <p className="text-sm text-zinc-500 dark:text-zinc-400">
-                Remove this product and its variants from active inventory.
-                Stock movement history will be preserved.
-            </p>
+        <div
+            className={
+                compact
+                    ? "flex max-w-xs flex-col gap-2"
+                    : "flex flex-col gap-4"
+            }
+            aria-busy={pending}
+        >
+            {!compact && (
+                <p className="text-sm text-zinc-500 dark:text-zinc-400">
+                    Remove this product and its variants from active inventory.
+                    Stock movement history will be preserved.
+                </p>
+            )}
 
             {!confirming ? (
                 <button
                     type="button"
+                    aria-label={`Delete ${productName}`}
                     onClick={() => {
                         setConfirming(true);
                         setError(null);
                     }}
-                    className="self-start rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700"
+                    className={
+                        compact
+                            ? "inline-flex min-h-11 items-center justify-center self-start rounded-md border border-red-200 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-950"
+                            : "self-start rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700"
+                    }
                 >
-                    Delete product
+                    {compact ? "Delete" : "Delete product"}
                 </button>
             ) : (
                 <div className="flex flex-col gap-3 rounded-md border border-red-200 p-4 dark:border-red-800">
@@ -73,6 +97,12 @@ export function ProductArchiveControls({
                         All active variants must have zero stock before
                         this product can be deleted.
                     </p>
+
+                    {compact && (
+                        <p className="text-sm text-zinc-500 dark:text-zinc-400">
+                            Stock movement history will be preserved.
+                        </p>
+                    )}
 
                     <div className="flex flex-wrap gap-3">
                         <button
@@ -91,7 +121,7 @@ export function ProductArchiveControls({
                                 setConfirming(false);
                                 setError(null);
                             }}
-                            className="rounded-md px-4 py-2 text-sm font-medium hover:underline"
+                            className="rounded-md px-4 py-2 text-sm font-medium hover:underline disabled:opacity-50"
                         >
                             Cancel
                         </button>

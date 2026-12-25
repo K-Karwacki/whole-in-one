@@ -83,3 +83,13 @@ export type CategoryDeleteResult =
         Record<keyof CategoryDeleteInput, string[]>
     >;
 };
+
+// Category restoration
+
+export const categoryRestoreSchema = categoryDeleteSchema;
+
+export type CategoryRestoreInput = z.input<
+    typeof categoryRestoreSchema
+>;
+
+export type CategoryRestoreResult = CategoryDeleteResult;

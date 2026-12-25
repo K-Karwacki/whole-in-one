@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { StockHistoryTable } from "@/components/club/stock-history-table";
+import { HistoryNavigation } from "@/components/club/history-navigation";
 
 import { requireStaff } from "@/server/auth/session";
 import { getStockMovementHistory } from "@/server/db/stock";
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
 
 export default function StockHistoryPage() {
     return (
-        <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-8 px-6 py-12">
+        <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-6 py-8">
             <div className="flex flex-col gap-2">
                 <Link
                     href="/products"
@@ -30,6 +31,8 @@ export default function StockHistoryPage() {
                     View previous stock adjustments and the staff responsible.
                 </p>
             </div>
+
+            <HistoryNavigation active="stock" />
 
             <Suspense
                 fallback={

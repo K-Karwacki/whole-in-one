@@ -22,11 +22,15 @@ import { getInventoryRegistrationConflict } from "@/server/db/products";
 
 import {
     productArchiveSchema,
+    productRestoreSchema,
     type ProductArchiveResult,
+    type ProductRestoreResult,
 } from "@/schemas/inventory-update";
 
 import {
     archiveProductRecord,
+    findArchivedProductForRestoration,
+    restoreProductRecord,
 } from "@/server/db/inventory-management";
 
 import {
@@ -266,6 +270,98 @@ export async function archiveInventoryProduct(
         return {
             success: false,
             message: "Unable to delete the product. Please try again.",
+        };
+    }
+}
+
+// Restore archived product
+
+export async function restoreInventoryProduct(
+    input: unknown,
+): Promise<ProductRestoreResult> {
+    await requireStaff();
+
+    const parsed = productRestoreSchema.safeParse(input);
+
+    if (!parsed.success) {
+        return {
+            success: false,
+            message: "Select a valid product.",
+            fieldErrors: z.flattenError(parsed.error).fieldErrors,
+        };
+    }
+
+    const { productId } = parsed.data;
+
+    try {
+        return await getPrisma().$transaction(
+            async (tx): Promise<ProductRestoreResult> => {
+                const product =
+                    await findArchivedProductForRestoration(
+                        tx,
+                        productId,
+                    );
+
+                if (!product) {
+                    return {
+                        success: false,
+                        message:
+                            "This product is not archived or no longer exists.",
+                    };
+                }
+
+                if (product.category.deletedAt) {
+                    return {
+                        success: false,
+                        message:
+                            "The parent category is archived. Restore the category first.",
+                    };
+                }
+
+                const restored = await restoreProductRecord(
+                    tx,
+                    productId,
+                );
+
+                if (!restored) {
+                    return {
+                        success: false,
+                        message:
+                            "The product could not be restored. Please refresh and try again.",
+                    };
+                }
+
+                return {
+                    success: true,
+                    productId: product.id,
+                    name: product.name,
+                };
+            },
+            {
+                isolationLevel:
+                Prisma.TransactionIsolationLevel.Serializable,
+            },
+        );
+    } catch (error) {
+        const conflict = getInventoryRegistrationConflict(error);
+
+        if (conflict === "CONCURRENT_CHANGE") {
+            return {
+                success: false,
+                message:
+                    "A concurrent change occurred. Please try again.",
+            };
+        }
+
+        console.error(
+            "Product restoration failed:",
+            error instanceof Error ? error.name : "UnknownError",
+        );
+
+        return {
+            success: false,
+            message:
+                "Unable to restore the product. Please try again.",
         };
     }
 }
