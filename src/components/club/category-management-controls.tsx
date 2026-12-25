@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, type SubmitEvent } from "react";
+import { useState, type ReactNode, type SubmitEvent } from "react";
 import { useRouter } from "next/navigation";
+import { Pencil, Trash2 } from "lucide-react";
 
 import {
     renameCategory,
@@ -17,6 +18,7 @@ type CategoryManagementControlsProps = {
         id: string;
         name: string;
     };
+    children?: ReactNode;
 };
 
 type Feedback = {
@@ -27,8 +29,10 @@ type Feedback = {
 
 export function CategoryManagementControls({
                                                category,
+                                               children,
                                            }: CategoryManagementControlsProps) {
     const router = useRouter();
+    const compact = children !== undefined;
 
     const [mode, setMode] =
         useState<"idle" | "edit" | "delete">("idle");
@@ -90,7 +94,8 @@ export function CategoryManagementControls({
         } catch {
             setFeedback({
                 success: false,
-                message: "Unable to update the category. Please try again.",
+                message:
+                    "Unable to update the category. Please try again.",
             });
         } finally {
             setPending(false);
@@ -128,7 +133,8 @@ export function CategoryManagementControls({
         } catch {
             setFeedback({
                 success: false,
-                message: "Unable to delete the category. Please try again.",
+                message:
+                    "Unable to delete the category. Please try again.",
             });
         } finally {
             setPending(false);
@@ -136,28 +142,84 @@ export function CategoryManagementControls({
     }
 
     return (
-        <div className="flex flex-col gap-3" aria-busy={pending}>
-            {mode === "idle" && (
-                <div className="flex flex-wrap gap-2">
-                    <Button
-                        type="button"
-                        onClick={startEditing}
-                        disabled={pending}
-                    >
-                        Edit
-                    </Button>
+        <div
+            className="flex min-w-0 flex-col gap-3"
+            aria-busy={pending}
+        >
+            {/* Category name and management controls */}
+            {(compact || mode === "idle") && (
+                <div
+                    className={
+                        compact
+                            ? "flex min-w-0 items-center gap-1"
+                            : "flex flex-wrap gap-2"
+                    }
+                >
+                    {children}
 
-                    <button
-                        type="button"
-                        onClick={startDeleting}
-                        disabled={pending}
-                        className="rounded-md px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/20"
-                    >
-                        Delete
-                    </button>
+                    {mode === "idle" && (
+                        <div
+                            className={
+                                compact
+                                    ? "flex shrink-0 items-center gap-0.5"
+                                    : "flex flex-wrap gap-2"
+                            }
+                        >
+                            {/* Edit category button */}
+                            {compact ? (
+                                <button
+                                    type="button"
+                                    onClick={startEditing}
+                                    disabled={pending}
+                                    aria-label={`Edit ${category.name}`}
+                                    title={`Edit ${category.name}`}
+                                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-zinc-500 transition-colors hover:bg-brand-secondary/20 hover:text-brand-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-text disabled:opacity-50"
+                                >
+                                    <Pencil
+                                        size={17}
+                                        className="shrink-0"
+                                        aria-hidden="true"
+                                    />
+                                </button>
+                            ) : (
+                                <Button
+                                    type="button"
+                                    onClick={startEditing}
+                                    disabled={pending}
+                                >
+                                    Edit
+                                </Button>
+                            )}
+
+                            {/* Delete category button */}
+                            <button
+                                type="button"
+                                onClick={startDeleting}
+                                disabled={pending}
+                                aria-label={`Delete ${category.name}`}
+                                title={`Delete ${category.name}`}
+                                className={
+                                    compact
+                                        ? "inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-zinc-500 transition-colors hover:bg-red-50 hover:text-red-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 disabled:opacity-50"
+                                        : "rounded-md px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/20"
+                                }
+                            >
+                                {compact ? (
+                                    <Trash2
+                                        size={17}
+                                        className="shrink-0"
+                                        aria-hidden="true"
+                                    />
+                                ) : (
+                                    "Delete"
+                                )}
+                            </button>
+                        </div>
+                    )}
                 </div>
             )}
 
+            {/* Edit category form */}
             {mode === "edit" && (
                 <form
                     onSubmit={handleUpdate}
@@ -177,7 +239,10 @@ export function CategoryManagementControls({
                     />
 
                     <div className="flex flex-wrap gap-2">
-                        <Button type="submit" disabled={pending}>
+                        <Button
+                            type="submit"
+                            disabled={pending}
+                        >
                             {pending ? "Saving..." : "Save"}
                         </Button>
 
@@ -193,6 +258,7 @@ export function CategoryManagementControls({
                 </form>
             )}
 
+            {/* Delete confirmation */}
             {mode === "delete" && (
                 <div className="flex flex-col gap-3 rounded-md border border-red-200 p-3 dark:border-red-800">
                     <p className="text-sm">
@@ -200,7 +266,8 @@ export function CategoryManagementControls({
                     </p>
 
                     <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                        Categories containing active products cannot be deleted.
+                        Categories containing active products cannot
+                        be deleted.
                     </p>
 
                     <div className="flex flex-wrap gap-2">
@@ -210,7 +277,9 @@ export function CategoryManagementControls({
                             disabled={pending}
                             className="rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50"
                         >
-                            {pending ? "Deleting..." : "Confirm delete"}
+                            {pending
+                                ? "Deleting..."
+                                : "Confirm delete"}
                         </button>
 
                         <button
@@ -225,6 +294,7 @@ export function CategoryManagementControls({
                 </div>
             )}
 
+            {/* Feedback */}
             {feedback && (
                 <p
                     role={feedback.success ? "status" : "alert"}

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Trash2 } from "lucide-react";
 
 import { archiveProduct } from "@/app/(pages)/products/actions";
 
@@ -66,8 +67,8 @@ export function ProductArchiveControls({
         >
             {!compact && (
                 <p className="text-sm text-zinc-500 dark:text-zinc-400">
-                    Remove this product and its variants from active inventory.
-                    Stock movement history will be preserved.
+                    Remove this product and its variants from active
+                    inventory. Stock movement history will be preserved.
                 </p>
             )}
 
@@ -81,10 +82,17 @@ export function ProductArchiveControls({
                     }}
                     className={
                         compact
-                            ? "inline-flex min-h-11 items-center justify-center self-start rounded-md border border-red-200 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-950"
+                            ? "inline-flex min-h-11 items-center justify-center gap-2 self-start rounded-lg border border-red-200 px-4 py-2 text-sm font-medium text-red-700 transition-colors hover:bg-red-50 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-950"
                             : "self-start rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700"
                     }
                 >
+                    {compact && (
+                        <Trash2
+                            size={16}
+                            aria-hidden="true"
+                        />
+                    )}
+
                     {compact ? "Delete" : "Delete product"}
                 </button>
             ) : (
@@ -111,7 +119,9 @@ export function ProductArchiveControls({
                             disabled={pending}
                             className="rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50"
                         >
-                            {pending ? "Deleting..." : "Confirm delete"}
+                            {pending
+                                ? "Deleting..."
+                                : "Confirm delete"}
                         </button>
 
                         <button
